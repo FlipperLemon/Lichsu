@@ -1,0 +1,8 @@
+{
+  "name": "Remix Hào Khí Tây Sơn — Kháng Chiến Chống Quân Xiêm \u0026 Quân Thanh",
+  "description": "Trang sử thi tương tác tái hiện hai cuộc kháng chiến vĩ đại chống quân Xiêm (1785) và quân Thanh (1789) dưới sự lãnh đạo của Hoàng đế Quang Trung - Nguyễn Huệ.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,187 @@
+import { motion } from 'motion/react';
+import { Maximize2 } from 'lucide-react';
+import {
+  ARTWORK_PLATES,
+  COMPARISON_ROWS,
+  type ArtworkPlate,
+} from '../data/historicalData';
+import { ResilientImage } from './ResilientImage';
+import { CurtainReveal, EPIC_EASE, MaskedHeadline } from './SlideMotion';
+
+interface ComparisonAndGalleryProps {
+  onInspectArtwork: (plate: ArtworkPlate) => void;
+}
+
+const GALLERY_PLATES: ArtworkPlate[] = [
+  ARTWORK_PLATES.hero,
+  ARTWORK_PLATES.rachGam,
+  ARTWORK_PLATES.ngocHoi,
+  ARTWORK_PLATES.triumph,
+];
+
+export function ComparisonAndGallery({
+  onInspectArtwork,
+}: ComparisonAndGalleryProps) {
+  return (
+    <section
+      id="doi-chieu"
+      className="bg-[#F6F1E7] text-[#1C1714] border-b border-[#DED4C3] overflow-hidden"
+    >
+      <div className="max-w-7xl mx-auto px-5 md:px-10 py-14 md:py-20">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-70px' }}
+          transition={{ duration: 0.6, ease: EPIC_EASE }}
+        >
+          <p className="text-xs font-medium tracking-wider text-[#9E2A1C] mb-1.5">
+            Tổng hợp đối chiếu
+          </p>
+          <MaskedHeadline
+            as="h2"
+            className="font-display text-3xl sm:text-4xl font-bold text-[#1C1714]"
+          >
+            Song Kiếm Trấn Quốc: 1785 &amp; 1789
+          </MaskedHeadline>
+        </motion.div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, margin: '-40px' }}
+          transition={{ duration: 0.6, ease: EPIC_EASE }}
+          className="mt-8 overflow-x-auto border border-[#CBBCA5] bg-[#EFE8DA]"
+        >
+          <table className="w-full text-left border-collapse min-w-[680px]">
+            <thead>
+              <tr className="border-b border-[#CBBCA5] bg-[#E6DDD0]">
+                <th className="py-4 px-5 font-display text-base md:text-lg font-bold text-[#1C1714] w-1/5">
+                  Tiêu chí
+                </th>
+                <th className="py-4 px-5 font-display text-base md:text-lg font-bold text-[#9E2A1C] w-2/5">
+                  Chống quân Xiêm (1785)
+                </th>
+                <th className="py-4 px-5 font-display text-base md:text-lg font-bold text-[#9E2A1C] w-2/5">
+                  Chống quân Thanh (1789)
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#CBBCA5] text-base md:text-lg">
+              {COMPARISON_ROWS.map((row, idx) => (
+                <motion.tr
+                  key={row.criterion}
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true }}
+                  transition={{
+                    duration: 0.48,
+                    delay: idx * 0.08,
+                    ease: EPIC_EASE,
+                  }}
+                  className="hover:bg-[#E7DEC9] transition-colors duration-150"
+                >
+                  <td className="py-4 px-5 font-bold text-[#1C1714] align-top">
+                    {row.criterion}
+                  </td>
+                  <td className="py-4 px-5 text-[#1C1714] align-top tabular-nums leading-relaxed">
+                    {row.xiem}
+                  </td>
+                  <td className="py-4 px-5 text-[#1C1714] align-top tabular-nums leading-relaxed">
+                    {row.thanh}
+                  </td>
+                </motion.tr>
+              ))}
+            </tbody>
+          </table>
+        </motion.div>
+
+        {/* Triumph Feature + Interactive Gallery */}
+        <div className="mt-16 pt-12 border-t border-[#D6CBB8]">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+            <div className="lg:col-span-7">
+              <CurtainReveal direction="left" duration={0.9}>
+                <div className="relative border border-[#D6CBB8] bg-[#16120F] overflow-hidden group">
+                  <ResilientImage
+                    src={ARTWORK_PLATES.triumph.src}
+                    alt={ARTWORK_PLATES.triumph.alt}
+                    title={ARTWORK_PLATES.triumph.title}
+                    className="w-full aspect-[4/3]"
+                    imgClassName="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.05]"
+                  />
+                  <motion.button
+                    type="button"
+                    whileHover={{ scale: 1.04 }}
+                    whileTap={{ scale: 0.96 }}
+                    onClick={() => onInspectArtwork(ARTWORK_PLATES.triumph)}
+                    className="absolute bottom-4 right-4 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium bg-[#120F0D]/85 hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#42362B] transition-colors duration-200"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>Xem toàn cảnh</span>
+                  </motion.button>
+                </div>
+              </CurtainReveal>
+              <p className="mt-2 text-xs italic text-[#6B5F51]">
+                {ARTWORK_PLATES.triumph.caption}
+              </p>
+            </div>
+
+            <motion.div
+              initial={{ opacity: 0, y: 18 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: '-60px' }}
+              transition={{ duration: 0.65, ease: EPIC_EASE }}
+              className="lg:col-span-5"
+            >
+              <p className="text-xs font-medium tracking-wider text-[#9E2A1C] mb-1.5">
+                Khúc khải hoàn mùa xuân Kỷ Dậu
+              </p>
+              <MaskedHeadline
+                as="h3"
+                className="font-display text-2xl md:text-3xl font-bold text-[#1C1714] leading-snug"
+              >
+                Bản Lĩnh Việt Nam Bất Diệt
+              </MaskedHeadline>
+              <p className="mt-3 text-base text-[#383028] leading-relaxed">
+                Chiến bào sạm khói thuốc súng tiến vào Thăng Long giữa sắc đào Mùng 5 Tết đã khắc sâu biểu tượng ý chí độc lập, tự cường ngàn đời.
+              </p>
+
+              <div className="mt-7 pt-5 border-t border-[#D6CBB8]">
+                <p className="text-xs font-medium text-[#786B59] mb-3">
+                  Chạm để phóng to tranh chiến thắng
+                </p>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {GALLERY_PLATES.map((plate, i) => (
+                    <motion.button
+                      key={plate.id}
+                      type="button"
+                      whileHover={{ y: -5, scale: 1.04 }}
+                      whileTap={{ scale: 0.97 }}
+                      initial={{ opacity: 0, y: 12, rotateX: 10 }}
+                      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
+                      viewport={{ once: true }}
+                      transition={{ duration: 0.45, delay: i * 0.08, ease: EPIC_EASE }}
+                      onClick={() => onInspectArtwork(plate)}
+                      className="group relative aspect-[4/3] overflow-hidden border border-[#CBBCA5] hover:border-[#9E2A1C] bg-[#16120F] focus-visible:outline-2 focus-visible:outline-[#9E2A1C]"
+                      aria-label={`Xem ${plate.title}`}
+                    >
+                      <ResilientImage
+                        src={plate.src}
+                        alt={plate.alt}
+                        title={plate.title}
+                        className="w-full h-full"
+                        imgClassName="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
+                      />
+                      <span className="absolute inset-x-0 bottom-0 py-1 px-1.5 bg-[#120F0D]/80 text-[10px] text-[#F6F1E7] truncate text-left">
+                        {plate.figLabel}
+                      </span>
+                    </motion.button>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
