@@ -260,7 +260,7 @@ export function SlideRailNav({ sections, onNavigate }: SlideRailNavProps) {
       aria-label="Mục lục slide trình chiếu"
       className="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-2.5"
     >
-      <div className="bg-[#120F0D]/80 backdrop-blur-md border border-[#3B3026] px-2.5 py-3 flex flex-col gap-2 shadow-xl">
+      <div className="bg-[#120F0D]/85 backdrop-blur-md border border-[#3B3026] px-3.5 py-3.5 flex flex-col gap-2.5 shadow-xl">
         {sections.map((sec) => {
           const isActive = activeId === sec.id;
           return (
@@ -268,19 +268,19 @@ export function SlideRailNav({ sections, onNavigate }: SlideRailNavProps) {
               key={sec.id}
               type="button"
               onClick={() => onNavigate(sec.id)}
-              className="group flex items-center justify-end gap-2.5 text-right focus-visible:outline-2 focus-visible:outline-[#D4A34B]"
+              className="group flex items-center justify-end gap-3 text-right focus-visible:outline-2 focus-visible:outline-[#D4A34B]"
               aria-label={`Đi tới slide ${sec.index}: ${sec.label}`}
             >
               <span
-                className={`text-[11px] font-medium whitespace-nowrap transition-all duration-200 ${
+                className={`text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
                   isActive
                     ? 'text-[#FAF6EE] opacity-100 translate-x-0'
-                    : 'text-[#B3A58F] opacity-75 group-hover:opacity-100 group-hover:text-[#FAF6EE]'
+                    : 'text-[#CBBCA5] opacity-80 group-hover:opacity-100 group-hover:text-[#FAF6EE]'
                 }`}
               >
                 {sec.label}
               </span>
-              <span className="relative flex items-center justify-center w-6 h-5">
+              <span className="relative flex items-center justify-center w-8 h-6">
                 {isActive && (
                   <motion.span
                     layoutId="slideRailActive"
@@ -290,10 +290,10 @@ export function SlideRailNav({ sections, onNavigate }: SlideRailNavProps) {
                   />
                 )}
                 <span
-                  className={`relative z-10 font-mono text-[10px] tabular-nums ${
+                  className={`relative z-10 font-mono text-xs tabular-nums ${
                     isActive
-                      ? 'text-[#FAF6EE] font-semibold'
-                      : 'text-[#8C7E6A] group-hover:text-[#D4A34B]'
+                      ? 'text-[#FAF6EE] font-bold'
+                      : 'text-[#A99B86] group-hover:text-[#D4A34B]'
                   }`}
                 >
                   {sec.index}

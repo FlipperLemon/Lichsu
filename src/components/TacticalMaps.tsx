@@ -99,25 +99,25 @@ export function RachGamTacticalSVG({ activePhase }: { activePhase: number }) {
         y="189"
         textAnchor="middle"
         fill="#F3D8A4"
-        fontSize="13"
-        fontWeight="600"
+        fontSize="18"
+        fontWeight="700"
         fontFamily="Lora, serif"
       >
         Cù lao Thới Sơn
       </text>
 
-      <text x="46" y="112" fill="#CBBCA5" fontSize="13" fontWeight="600" fontFamily="Lora, serif">
+      <text x="26" y="112" fill="#E6D8C2" fontSize="18" fontWeight="700" fontFamily="Lora, serif">
         Trà Tân (Xiêm)
       </text>
       <circle cx="72" cy="154" r="7" fill="#687B8C" />
 
-      <text x="184" y="48" fill="#D4A34B" fontSize="14" fontWeight="600" fontFamily="Lora, serif">
+      <text x="172" y="48" fill="#D4A34B" fontSize="19" fontWeight="700" fontFamily="Lora, serif">
         Rạch Gầm
       </text>
-      <text x="428" y="46" fill="#D4A34B" fontSize="14" fontWeight="600" fontFamily="Lora, serif">
+      <text x="418" y="46" fill="#D4A34B" fontSize="19" fontWeight="700" fontFamily="Lora, serif">
         Xoài Mút
       </text>
-      <text x="548" y="112" fill="#E6D8C2" fontSize="14" fontWeight="600" fontFamily="Lora, serif">
+      <text x="530" y="112" fill="#FAF6EE" fontSize="19" fontWeight="700" fontFamily="Lora, serif">
         Mỹ Tho
       </text>
 
@@ -218,8 +218,8 @@ export function RachGamTacticalSVG({ activePhase }: { activePhase: number }) {
             y="296"
             textAnchor="middle"
             fill="#F3B06B"
-            fontSize="14"
-            fontWeight="600"
+            fontSize="19"
+            fontWeight="700"
             fontFamily="Lora, serif"
           >
             Hỏa công hợp vây thiêu rụi 300 chiến thuyền Xiêm
@@ -228,12 +228,12 @@ export function RachGamTacticalSVG({ activePhase }: { activePhase: number }) {
       )}
 
       <g transform="translate(24, 326)">
-        <line x1="0" y1="6" x2="22" y2="6" stroke="#DC4C3E" strokeWidth="3.5" />
-        <text x="28" y="11" fill="#DFD5C5" fontSize="12" fontFamily="Lora, serif">
+        <line x1="0" y1="6" x2="22" y2="6" stroke="#DC4C3E" strokeWidth="4" />
+        <text x="28" y="12" fill="#FAF6EE" fontSize="17" fontWeight="600" fontFamily="Lora, serif">
           Mũi tiến công Tây Sơn
         </text>
-        <line x1="190" y1="6" x2="212" y2="6" stroke="#8AA5B8" strokeWidth="3" strokeDasharray="4 3" />
-        <text x="218" y="11" fill="#DFD5C5" fontSize="12" fontFamily="Lora, serif">
+        <line x1="238" y1="6" x2="260" y2="6" stroke="#8AA5B8" strokeWidth="3.5" strokeDasharray="4 3" />
+        <text x="268" y="12" fill="#FAF6EE" fontSize="17" fontWeight="600" fontFamily="Lora, serif">
           Hướng tiến quân Xiêm
         </text>
       </g>
@@ -280,25 +280,25 @@ export function NgocHoiTacticalSVG({ activePhase }: { activePhase: number }) {
         stroke="#365061"
         strokeWidth="1.5"
       />
-      <text x="524" y="125" fill="#9BB8CB" fontSize="13" fontWeight="600" fontFamily="Lora, serif">
+      <text x="524" y="125" fill="#B6D2E4" fontSize="18" fontWeight="700" fontFamily="Lora, serif">
         Sông Hồng
       </text>
 
       <rect
-        x="340"
-        y="34"
-        width="116"
-        height="50"
+        x="328"
+        y="30"
+        width="142"
+        height="54"
         fill="#251C16"
         stroke="#D4A34B"
-        strokeWidth="1.8"
+        strokeWidth="2"
       />
       <text
-        x="398"
-        y="64"
+        x="399"
+        y="63"
         textAnchor="middle"
         fill="#FAF6EE"
-        fontSize="14"
+        fontSize="19"
         fontWeight="700"
         fontFamily="Playfair Display, serif"
       >
@@ -316,7 +316,7 @@ export function NgocHoiTacticalSVG({ activePhase }: { activePhase: number }) {
         stroke="#D4A34B"
         strokeWidth="1.5"
       />
-      <text x="132" y="88" fill="#FAF6EE" fontSize="14" fontWeight="600" fontFamily="Lora, serif">
+      <text x="102" y="88" fill="#FAF6EE" fontSize="19" fontWeight="700" fontFamily="Lora, serif">
         Đồn Đống Đa
       </text>
 
@@ -328,7 +328,7 @@ export function NgocHoiTacticalSVG({ activePhase }: { activePhase: number }) {
         stroke="#D4A34B"
         strokeWidth="1.5"
       />
-      <text x="376" y="172" fill="#FAF6EE" fontSize="14" fontWeight="600" fontFamily="Lora, serif">
+      <text x="376" y="173" fill="#FAF6EE" fontSize="19" fontWeight="700" fontFamily="Lora, serif">
         Đồn Ngọc Hồi
       </text>
 
@@ -340,26 +340,26 @@ export function NgocHoiTacticalSVG({ activePhase }: { activePhase: number }) {
         stroke="#D4A34B"
         strokeWidth="1.5"
       />
-      <text x="348" y="245" fill="#E6D8C2" fontSize="14" fontWeight="600" fontFamily="Lora, serif">
+      <text x="348" y="246" fill="#FAF6EE" fontSize="19" fontWeight="700" fontFamily="Lora, serif">
         Đồn Hà Hồi
       </text>
 
       <rect
-        x="230"
-        y="294"
-        width="145"
-        height="30"
+        x="224"
+        y="290"
+        width="158"
+        height="36"
         fill="#241914"
         stroke="#9E2A1C"
-        strokeWidth="1.5"
+        strokeWidth="1.8"
       />
       <text
-        x="302"
+        x="303"
         y="314"
         textAnchor="middle"
         fill="#F3B06B"
-        fontSize="13"
-        fontWeight="600"
+        fontSize="18"
+        fontWeight="700"
         fontFamily="Lora, serif"
       >
         Tam Điệp
@@ -448,18 +448,18 @@ export function NgocHoiTacticalSVG({ activePhase }: { activePhase: number }) {
         transition={{ duration: 0.75, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
       />
       {activePhase >= 3 && (
-        <text x="476" y="20" fill="#D4E3EE" fontSize="12" fontWeight="600" fontFamily="Lora, serif">
+        <text x="444" y="22" fill="#FAF6EE" fontSize="17" fontWeight="700" fontFamily="Lora, serif">
           Tôn Sĩ Nghị tháo chạy
         </text>
       )}
 
       <g transform="translate(24, 336)">
-        <line x1="0" y1="6" x2="22" y2="6" stroke="#DC4C3E" strokeWidth="3.5" />
-        <text x="28" y="11" fill="#DFD5C5" fontSize="12" fontFamily="Lora, serif">
+        <line x1="0" y1="6" x2="22" y2="6" stroke="#DC4C3E" strokeWidth="4" />
+        <text x="28" y="12" fill="#FAF6EE" fontSize="17" fontWeight="600" fontFamily="Lora, serif">
           Đạo quân Tây Sơn
         </text>
-        <line x1="170" y1="6" x2="192" y2="6" stroke="#8AA5B8" strokeWidth="3" strokeDasharray="4 3" />
-        <text x="198" y="11" fill="#DFD5C5" fontSize="12" fontFamily="Lora, serif">
+        <line x1="208" y1="6" x2="230" y2="6" stroke="#8AA5B8" strokeWidth="3.5" strokeDasharray="4 3" />
+        <text x="238" y="12" fill="#FAF6EE" fontSize="17" fontWeight="600" fontFamily="Lora, serif">
           Quân Thanh tháo chạy
         </text>
       </g>

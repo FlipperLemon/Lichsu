@@ -3,10 +3,12 @@ import { Maximize2 } from 'lucide-react';
 import {
   ARTWORK_PLATES,
   COMPARISON_ROWS,
+  CUTE_MEMORY_TIPS,
   type ArtworkPlate,
 } from '../data/historicalData';
 import { ResilientImage } from './ResilientImage';
 import { CurtainReveal, EPIC_EASE, MaskedHeadline } from './SlideMotion';
+import { CuteMemoryNote } from './CuteMemoryStickers';
 
 interface ComparisonAndGalleryProps {
   onInspectArtwork: (plate: ArtworkPlate) => void;
@@ -27,19 +29,19 @@ export function ComparisonAndGallery({
       id="doi-chieu"
       className="bg-[#F6F1E7] text-[#1C1714] border-b border-[#DED4C3] overflow-hidden"
     >
-      <div className="max-w-7xl mx-auto px-5 md:px-10 py-14 md:py-20">
+      <div className="max-w-[1480px] mx-auto px-5 md:px-10 py-14 md:py-20">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-70px' }}
           transition={{ duration: 0.6, ease: EPIC_EASE }}
         >
-          <p className="text-xs font-medium tracking-wider text-[#9E2A1C] mb-1.5">
+          <p className="text-lg md:text-xl font-bold tracking-wider text-[#9E2A1C] mb-1.5">
             Tổng hợp đối chiếu
           </p>
           <MaskedHeadline
             as="h2"
-            className="font-display text-3xl sm:text-4xl font-bold text-[#1C1714]"
+            className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-[#1C1714]"
           >
             Song Kiếm Trấn Quốc: 1785 &amp; 1789
           </MaskedHeadline>
@@ -50,23 +52,23 @@ export function ComparisonAndGallery({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: '-40px' }}
           transition={{ duration: 0.6, ease: EPIC_EASE }}
-          className="mt-8 overflow-x-auto border border-[#CBBCA5] bg-[#EFE8DA]"
+          className="mt-8 overflow-x-auto border-2 border-[#CBBCA5] bg-[#EFE8DA]"
         >
           <table className="w-full text-left border-collapse min-w-[680px]">
             <thead>
-              <tr className="border-b border-[#CBBCA5] bg-[#E6DDD0]">
-                <th className="py-4 px-5 font-display text-base md:text-lg font-bold text-[#1C1714] w-1/5">
+              <tr className="border-b-2 border-[#CBBCA5] bg-[#E6DDD0]">
+                <th className="py-4 px-6 font-display text-2xl md:text-3xl font-bold text-[#1C1714] w-1/5">
                   Tiêu chí
                 </th>
-                <th className="py-4 px-5 font-display text-base md:text-lg font-bold text-[#9E2A1C] w-2/5">
+                <th className="py-4 px-6 font-display text-2xl md:text-3xl font-bold text-[#9E2A1C] w-2/5">
                   Chống quân Xiêm (1785)
                 </th>
-                <th className="py-4 px-5 font-display text-base md:text-lg font-bold text-[#9E2A1C] w-2/5">
+                <th className="py-4 px-6 font-display text-2xl md:text-3xl font-bold text-[#9E2A1C] w-2/5">
                   Chống quân Thanh (1789)
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#CBBCA5] text-base md:text-lg">
+            <tbody className="divide-y divide-[#CBBCA5] text-xl md:text-[1.4rem]">
               {COMPARISON_ROWS.map((row, idx) => (
                 <motion.tr
                   key={row.criterion}
@@ -80,13 +82,13 @@ export function ComparisonAndGallery({
                   }}
                   className="hover:bg-[#E7DEC9] transition-colors duration-150"
                 >
-                  <td className="py-4 px-5 font-bold text-[#1C1714] align-top">
+                  <td className="py-5 px-6 font-bold text-[#1C1714] align-top">
                     {row.criterion}
                   </td>
-                  <td className="py-4 px-5 text-[#1C1714] align-top tabular-nums leading-relaxed">
+                  <td className="py-5 px-6 text-[#1C1714] align-top tabular-nums leading-snug font-medium">
                     {row.xiem}
                   </td>
-                  <td className="py-4 px-5 text-[#1C1714] align-top tabular-nums leading-relaxed">
+                  <td className="py-5 px-6 text-[#1C1714] align-top tabular-nums leading-snug font-medium">
                     {row.thanh}
                   </td>
                 </motion.tr>
@@ -94,6 +96,8 @@ export function ComparisonAndGallery({
             </tbody>
           </table>
         </motion.div>
+
+        <CuteMemoryNote tip={CUTE_MEMORY_TIPS.compare} theme="light" />
 
         {/* Triumph Feature + Interactive Gallery */}
         <div className="mt-16 pt-12 border-t border-[#D6CBB8]">
@@ -113,14 +117,14 @@ export function ComparisonAndGallery({
                     whileHover={{ scale: 1.04 }}
                     whileTap={{ scale: 0.96 }}
                     onClick={() => onInspectArtwork(ARTWORK_PLATES.triumph)}
-                    className="absolute bottom-4 right-4 inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium bg-[#120F0D]/85 hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#42362B] transition-colors duration-200"
+                    className="absolute bottom-4 right-4 inline-flex items-center gap-2 px-4 py-2.5 text-base font-bold bg-[#120F0D]/85 hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#42362B] transition-colors duration-200"
                   >
-                    <Maximize2 className="w-3.5 h-3.5" />
+                    <Maximize2 className="w-4 h-4" />
                     <span>Xem toàn cảnh</span>
                   </motion.button>
                 </div>
               </CurtainReveal>
-              <p className="mt-2 text-xs italic text-[#6B5F51]">
+              <p className="mt-3 text-base md:text-lg italic text-[#5E5243]">
                 {ARTWORK_PLATES.triumph.caption}
               </p>
             </div>
@@ -132,24 +136,24 @@ export function ComparisonAndGallery({
               transition={{ duration: 0.65, ease: EPIC_EASE }}
               className="lg:col-span-5"
             >
-              <p className="text-xs font-medium tracking-wider text-[#9E2A1C] mb-1.5">
+              <p className="text-lg font-bold tracking-wider text-[#9E2A1C] mb-1.5">
                 Khúc khải hoàn mùa xuân Kỷ Dậu
               </p>
               <MaskedHeadline
                 as="h3"
-                className="font-display text-2xl md:text-3xl font-bold text-[#1C1714] leading-snug"
+                className="font-display text-4xl md:text-[2.75rem] font-bold text-[#1C1714] leading-tight"
               >
                 Bản Lĩnh Việt Nam Bất Diệt
               </MaskedHeadline>
-              <p className="mt-3 text-base text-[#383028] leading-relaxed">
+              <p className="mt-4 text-2xl md:text-[1.55rem] text-[#1C1714] leading-snug font-medium">
                 Chiến bào sạm khói thuốc súng tiến vào Thăng Long giữa sắc đào Mùng 5 Tết đã khắc sâu biểu tượng ý chí độc lập, tự cường ngàn đời.
               </p>
 
-              <div className="mt-7 pt-5 border-t border-[#D6CBB8]">
-                <p className="text-xs font-medium text-[#786B59] mb-3">
+              <div className="mt-8 pt-5 border-t border-[#D6CBB8]">
+                <p className="text-base font-bold text-[#786B59] mb-3.5">
                   Chạm để phóng to tranh chiến thắng
                 </p>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   {GALLERY_PLATES.map((plate, i) => (
                     <motion.button
                       key={plate.id}
@@ -161,7 +165,7 @@ export function ComparisonAndGallery({
                       viewport={{ once: true }}
                       transition={{ duration: 0.45, delay: i * 0.08, ease: EPIC_EASE }}
                       onClick={() => onInspectArtwork(plate)}
-                      className="group relative aspect-[4/3] overflow-hidden border border-[#CBBCA5] hover:border-[#9E2A1C] bg-[#16120F] focus-visible:outline-2 focus-visible:outline-[#9E2A1C]"
+                      className="group relative aspect-[4/3] overflow-hidden border-2 border-[#CBBCA5] hover:border-[#9E2A1C] bg-[#16120F] focus-visible:outline-2 focus-visible:outline-[#9E2A1C]"
                       aria-label={`Xem ${plate.title}`}
                     >
                       <ResilientImage
@@ -171,7 +175,7 @@ export function ComparisonAndGallery({
                         className="w-full h-full"
                         imgClassName="w-full h-full object-cover transition-transform duration-300 group-hover:scale-110"
                       />
-                      <span className="absolute inset-x-0 bottom-0 py-1 px-1.5 bg-[#120F0D]/80 text-[10px] text-[#F6F1E7] truncate text-left">
+                      <span className="absolute inset-x-0 bottom-0 py-1 px-2 bg-[#120F0D]/85 text-xs font-semibold text-[#F6F1E7] truncate text-left">
                         {plate.figLabel}
                       </span>
                     </motion.button>

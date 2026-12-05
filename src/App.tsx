@@ -6,7 +6,12 @@
 import { useMemo, useState } from 'react';
 import { MotionConfig } from 'motion/react';
 import { ArrowUp, Presentation } from 'lucide-react';
-import { CAMPAIGNS, type ArtworkPlate } from './data/historicalData';
+import {
+  CAMPAIGNS,
+  THANH_QUIZ_QUESTIONS,
+  XIEM_QUIZ_QUESTIONS,
+  type ArtworkPlate,
+} from './data/historicalData';
 import { TopBar } from './components/TopBar';
 import { HeroEpic } from './components/HeroEpic';
 import { CampaignChronicle } from './components/CampaignChronicle';
@@ -16,6 +21,7 @@ import { ArtworkLightbox } from './components/ArtworkLightbox';
 import { PresentationDeck } from './components/PresentationDeck';
 import { SlideRailNav, type RailSection } from './components/SlideMotion';
 import { AudioToggleButton } from './components/AudioToggleButton';
+import { CampaignQuizPanel } from './components/CuteMemoryStickers';
 import { epicAudio } from './utils/epicAudio';
 
 export default function App() {
@@ -124,6 +130,22 @@ export default function App() {
                 anchorId="quyet-chien-rach-gam"
                 onInspectArtwork={setInspectedPlate}
               />
+              <section
+                aria-label="Câu hỏi ôn tập kháng chiến chống quân Xiêm"
+                className="bg-[#191411] text-[#FAF6EE] border-b border-[#2C241D]"
+              >
+                <div className="max-w-[1480px] mx-auto px-5 md:px-10 py-14">
+                  <CampaignQuizPanel
+                    title="Ôn Nhanh: Chiến Thắng Quân Xiêm (1785)"
+                    subtitle="Thử tài khán giả sau trận Rạch Gầm – Xoài Mút"
+                    mascot="boat"
+                    questions={XIEM_QUIZ_QUESTIONS}
+                    theme="dark"
+                    onFinishAction={() => handleNavigate('khang-chien-thanh')}
+                    finishActionLabel="Sang Phần II: Chống Thanh"
+                  />
+                </div>
+              </section>
             </>
           )}
 
@@ -133,7 +155,7 @@ export default function App() {
                 campaign={thanhCampaign}
                 sectionId="khang-chien-thanh"
                 battleAnchorId="quyet-chien-ngoc-hoi"
-                slideIndex={6}
+                slideIndex={7}
                 onInspectArtwork={setInspectedPlate}
                 onJumpToBattle={handleNavigate}
                 onOpenSlideAt={handleOpenPresentation}
@@ -143,6 +165,22 @@ export default function App() {
                 anchorId="quyet-chien-ngoc-hoi"
                 onInspectArtwork={setInspectedPlate}
               />
+              <section
+                aria-label="Câu hỏi ôn tập kháng chiến chống quân Thanh"
+                className="bg-[#F6F1E7] text-[#1C1714] border-b border-[#DED4C3]"
+              >
+                <div className="max-w-[1480px] mx-auto px-5 md:px-10 py-14">
+                  <CampaignQuizPanel
+                    title="Ôn Nhanh: Đại Thắng Quân Thanh (1789)"
+                    subtitle="Thử tài khán giả sau trận Ngọc Hồi – Đống Đa"
+                    mascot="elephant"
+                    questions={THANH_QUIZ_QUESTIONS}
+                    theme="light"
+                    onFinishAction={() => handleNavigate('doi-chieu')}
+                    finishActionLabel="Xem bảng đối chiếu"
+                  />
+                </div>
+              </section>
             </>
           )}
 
@@ -150,23 +188,23 @@ export default function App() {
         </main>
 
         <footer className="bg-[#120F0D] text-[#B3A58F] border-t border-[#2C241D]">
-          <div className="max-w-7xl mx-auto px-5 md:px-10 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div className="max-w-[1480px] mx-auto px-5 md:px-10 py-12 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
             <div>
-              <p className="font-display text-lg font-semibold text-[#F6F1E7]">
+              <p className="font-display text-2xl font-bold text-[#F6F1E7]">
                 Hào Khí Tây Sơn (1784 – 1789)
               </p>
-              <p className="mt-1 text-xs text-[#948671]">
+              <p className="mt-1.5 text-base text-[#A99B86]">
                 Biên niên sử kháng chiến chống quân Xiêm và quân Thanh · Tư liệu tham khảo từ Đại Nam Chính Biên Liệt Truyện &amp; Hoàng Lê Nhất Thống Chí
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-6 text-xs">
+            <div className="flex flex-wrap items-center gap-6 text-base font-medium">
               <button
                 type="button"
                 onClick={() => handleOpenPresentation(0)}
-                className="inline-flex items-center gap-1.5 text-[#D4A34B] hover:text-[#F6F1E7] transition-colors"
+                className="inline-flex items-center gap-2 text-[#D4A34B] hover:text-[#F6F1E7] font-bold transition-colors"
               >
-                <Presentation className="w-3.5 h-3.5" />
+                <Presentation className="w-4 h-4" />
                 <span>Chế độ trình chiếu Slide</span>
               </button>
               <button
@@ -193,10 +231,10 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => handleNavigate('tong-quan')}
-                className="inline-flex items-center gap-1.5 text-[#D4A34B] hover:text-[#F6F1E7] transition-colors"
+                className="inline-flex items-center gap-1.5 text-[#D4A34B] hover:text-[#F6F1E7] font-bold transition-colors"
               >
                 <span>Lên đầu trang</span>
-                <ArrowUp className="w-3.5 h-3.5" />
+                <ArrowUp className="w-4 h-4" />
               </button>
             </div>
           </div>

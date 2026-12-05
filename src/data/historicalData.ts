@@ -485,29 +485,82 @@ export interface QuizQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
+  memoryTip: string;
 }
 
-export const QUIZ_QUESTIONS: QuizQuestion[] = [
+export const XIEM_QUIZ_QUESTIONS: QuizQuestion[] = [
   {
-    id: 'q1',
-    eraTag: '1785 · Rạch Gầm – Xoài Mút',
+    id: 'xiem-q1',
+    eraTag: 'Nguyên nhân · 1784',
+    question:
+      'Ai đã sang Băng Cốc cầu viện vua Xiêm Rama I, dẫn 5 vạn quân Xiêm vào tàn phá đất Gia Định?',
+    options: [
+      'Lê Chiêu Thống',
+      'Nguyễn Ánh',
+      'Tôn Sĩ Nghị',
+      'Trương Văn Đa',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Sau khi thất trận ở Gia Định, Nguyễn Ánh sang cầu cứu vua Xiêm Rama I. Giữa năm 1784, 5 vạn quân Xiêm tràn vào cướp phá Nam Bộ.',
+    memoryTip: 'Nhớ nhanh: Phương Nam (1784) = Nguyễn Ánh rước Xiêm · Phương Bắc (1788) = Lê Chiêu Thống rước Thanh!',
+  },
+  {
+    id: 'xiem-q2',
+    eraTag: 'Chiến thuật · Sông Tiền',
     question:
       'Nguyễn Huệ đã lợi dụng yếu tố tự nhiên nào trên sông Tiền để khiến 300 chiến thuyền Xiêm mất lái?',
     options: [
       'Cơn bão lớn đổ bộ vào cửa biển Cần Giờ',
-      'Thủy triều rút mạnh kết hợp cù lao Thới Sơn chia dòng',
+      'Thủy triều rút mạnh kết hợp cù lao Thới Sơn chia đôi dòng nước',
       'Sương mù dày đặc suốt 3 ngày liền',
       'Thác nước ngầm ở thượng nguồn sông Hậu',
     ],
     correctIndex: 1,
     explanation:
-      'Quân Tây Sơn nhử hạm đội Xiêm vào khúc sông 7 km đúng lúc thủy triều rút xiết rạng sáng 20/1/1785, kết hợp pháo từ cù lao Thới Sơn khóa chặt hai đầu.',
+      'Quân Tây Sơn nhử hạm đội Xiêm vào khúc sông dài 7 km đúng lúc thủy triều rút xiết rạng sáng 20/1/1785, kết hợp pháo từ cù lao Thới Sơn khóa chặt hai đầu.',
+    memoryTip: 'Bí kíp 3 chữ: Triều RÚT + Cù lao CHẮN + Thuyền HỎA CÔNG!',
   },
   {
-    id: 'q2',
-    eraTag: '1788 – 1789 · Hành quân thần tốc',
+    id: 'xiem-q3',
+    eraTag: 'Kết quả · 20/1/1785',
     question:
-      'Nghĩa quân Tây Sơn đã dùng cách gì để vượt gần 1.000 km từ Phú Xuân ra Bắc mà quân sĩ vẫn giữ được sức chiến đấu?',
+      'Trận quyết chiến Rạch Gầm – Xoài Mút diễn ra trong bao lâu và đạt kết quả vang dội như thế nào?',
+    options: [
+      'Kéo dài 1 tháng, đẩy lùi một nửa số quân Xiêm',
+      'Trong 5 ngày Tết, bắt sống toàn bộ tướng Xiêm',
+      'Chỉ trong 1 đêm, tiêu diệt hơn 4 vạn quân Xiêm và 300 chiến thuyền',
+      'Đánh cầm cự suốt 1 năm rồi ký hòa ước',
+    ],
+    correctIndex: 2,
+    explanation:
+      'Chỉ trong một đêm (19–20/1/1785), nghĩa quân Tây Sơn đã đánh tan 5 vạn quân Xiêm, đốt cháy và đánh đắm 300 chiến thuyền, giữ trọn bờ cõi Nam Bộ.',
+    memoryTip: 'Con số vàng phương Nam: 1 đêm quét sạch 5 vạn quân & 300 chiến thuyền!',
+  },
+];
+
+export const THANH_QUIZ_QUESTIONS: QuizQuestion[] = [
+  {
+    id: 'thanh-q1',
+    eraTag: 'Mưu lược · Tam Điệp',
+    question:
+      'Trước thế mạnh ban đầu của 29 vạn quân Thanh, ai là người hiến kế rút quân về phòng tuyến Tam Điệp – Biện Sơn?',
+    options: [
+      'Đô đốc Long',
+      'Ngô Thì Nhậm',
+      'Nguyễn Ánh',
+      'Sầm Nghi Đống',
+    ],
+    correctIndex: 1,
+    explanation:
+      'Ngô Thì Nhậm hiến kế cho Ngô Văn Sở rút gọn về Tam Điệp – Biện Sơn để bảo toàn chủ lực và làm Tôn Sĩ Nghị chủ quan ăn Tết sớm.',
+    memoryTip: 'Nhớ cặp bài trùng: Ngô Thì Nhậm (hiến kế) + Ngô Văn Sở (giữ phòng tuyến Tam Điệp)!',
+  },
+  {
+    id: 'thanh-q2',
+    eraTag: 'Hành quân thần tốc · 1.000 km',
+    question:
+      'Nghĩa quân Tây Sơn đã dùng cách gì để vượt gần 1.000 km từ Phú Xuân ra Bắc mà quân sĩ vẫn sung sức?',
     options: [
       'Đi hoàn toàn bằng thuyền buồm vượt biển Đông',
       'Cứ 3 người lập 1 tổ: 2 người khiêng võng, 1 người nghỉ luân phiên',
@@ -516,11 +569,12 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
     correctIndex: 1,
     explanation:
-      'Cách tổ chức “3 người 1 cáng” đi suốt ngày đêm giúp đại quân vừa hành quân thần tốc vừa luân phiên ăn ngủ trên đường mà vẫn sung sức áp sát Thăng Long.',
+      'Cách tổ chức “3 người 1 cáng” đi suốt ngày đêm giúp đại quân vừa hành quân thần tốc 40–50 km/ngày vừa luân phiên ăn ngủ trên đường.',
+    memoryTip: 'Công thức siêu tốc: 3 người 1 võng = Đi không ngừng nghỉ vẫn đủ sức đánh trận!',
   },
   {
-    id: 'q3',
-    eraTag: 'Mùng 5 Tết 1789 · Ngọc Hồi',
+    id: 'thanh-q3',
+    eraTag: 'Vũ khí đặc biệt · Ngọc Hồi',
     question:
       'Đội quân cảm tử Tây Sơn dùng trang bị đặc biệt nào để hóa giải hỏa lực đại bác của đồn Ngọc Hồi?',
     options: [
@@ -531,13 +585,14 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     ],
     correctIndex: 1,
     explanation:
-      '20 người một tấm mộc ghép bằng 3 tấm ván quấn rơm tẩm nước che đạn súng hỏa mai và đại bác, mở đường cho 100 thớt tượng binh xông thẳng phá lũy.',
+      '20 chiến sĩ khiêng một tấm mộc ghép 3 tấm ván quấn rơm ướt che đạn đại bác, mở đường cho hỏa hổ và 100 thớt voi chiến xông thẳng phá lũy.',
+    memoryTip: 'Combo bất bại Ngọc Hồi: Mộc rơm ướt + Hỏa hổ + 100 Voi chiến!',
   },
   {
-    id: 'q4',
-    eraTag: 'Khải hoàn Thăng Long 1789',
+    id: 'thanh-q4',
+    eraTag: 'Khải hoàn Thăng Long · 1789',
     question:
-      'Hoàng đế Quang Trung hẹn Mùng 7 Tết sẽ vào Thăng Long mở tiệc khao quân, nhưng thực tế chiến thắng đã đến vào lúc nào?',
+      'Vua Quang Trung hẹn Mùng 7 Tết sẽ vào Thăng Long mở tiệc khao quân, nhưng thực tế chiến thắng đã đến vào lúc nào?',
     options: [
       'Đúng đêm Giao thừa 30 Tết Kỷ Dậu',
       'Chiều Mùng 10 tháng Giêng',
@@ -547,8 +602,74 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 2,
     explanation:
       'Chỉ trong 5 ngày Tết Kỷ Dậu, quân Tây Sơn hạ liên tiếp Hà Hồi, Ngọc Hồi, Đống Đa và tiến vào Thăng Long trưa Mùng 5 Tết — sớm hơn dự kiến 2 ngày.',
+    memoryTip: 'Hẹn Mùng 7, thắng ngay Mùng 5 — nhanh hơn deadline tận 2 ngày!',
   },
 ];
+
+export const QUIZ_QUESTIONS: QuizQuestion[] = [
+  ...XIEM_QUIZ_QUESTIONS,
+  ...THANH_QUIZ_QUESTIONS,
+];
+
+export interface CuteMemoryTip {
+  mascot: 'general' | 'boat' | 'elephant' | 'blossom';
+  badge: string;
+  rhyme: string;
+}
+
+export const CUTE_MEMORY_TIPS: Record<string, CuteMemoryTip> = {
+  xiemCauses: {
+    mascot: 'boat',
+    badge: 'Mẹo nhớ siêu tốc · Chống Xiêm',
+    rhyme: '1784: Nguyễn Ánh cầu viện → 5 vạn quân Xiêm & 300 thuyền tràn vào Gia Định!',
+  },
+  xiemLeader: {
+    mascot: 'general',
+    badge: 'Mẹo nhớ vị trí · Sông Tiền',
+    rhyme: 'Khúc sông 7 km + Cù lao Thới Sơn ở giữa = Cái bẫy chữ Y khóa chặt hạm đội Xiêm!',
+  },
+  xiemTimeline: {
+    mascot: 'boat',
+    badge: 'Công thức 4 bước nhớ bài',
+    rhyme: 'Xiêm vào (7/1784) → Ta rút Mỹ Tho → Bố trí bẫy → Hỏa công 1 đêm (20/1/1785)!',
+  },
+  rachGam: {
+    mascot: 'boat',
+    badge: '3 từ khóa Rạch Gầm – Xoài Mút',
+    rhyme: 'Giả thua NHỬ ĐỊCH · Đợi THỦY TRIỀU RÚT · Phóng HỎA CÔNG trong 1 đêm!',
+  },
+  xiemOutcomes: {
+    mascot: 'general',
+    badge: 'Con số biết nói · 1785',
+    rhyme: '5 vạn đi → 4 vạn bị diệt · 300 chiến thuyền chìm sạch · Nam Bộ bình yên!',
+  },
+  thanhCauses: {
+    mascot: 'general',
+    badge: 'Mẹo nhớ mốc 1788',
+    rhyme: 'Lê Chiêu Thống rước 29 vạn quân Thanh → Nguyễn Huệ lên ngôi Quang Trung (22/12/1788)!',
+  },
+  quangTrung: {
+    mascot: 'general',
+    badge: 'Bí kíp “3 người 1 cáng”',
+    rhyme: '2 người khiêng, 1 người ngủ luân phiên → Hành quân thần tốc 1.000 km vẫn khỏe re!',
+  },
+  thanhTimeline: {
+    mascot: 'elephant',
+    badge: 'Lịch trình 5 ngày Tết Kỷ Dậu',
+    rhyme: 'Đêm 30 vượt Gián Khẩu → Mùng 3 hạ Hà Hồi → Mùng 5 đại thắng Ngọc Hồi – Đống Đa!',
+  },
+  ngocHoi: {
+    mascot: 'elephant',
+    badge: 'Combo phá lũy 1789',
+    rhyme: 'Mộc RƠM ƯỚT (che đạn) + 100 VOI CHIẾN (đạp lũy) + HỎA HỔ (phun lửa)!',
+  },
+  compare: {
+    mascot: 'blossom',
+    badge: 'Chốt hạ 1 câu nhớ cả 2 trận',
+    rhyme: '1785 đánh THỦY ở phương Nam (1 đêm) · 1789 đánh BỘ thần tốc ở phương Bắc (5 ngày Tết)!',
+  },
+};
+
 
 export interface MilitarySecretCard {
   id: string;

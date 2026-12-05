@@ -6,6 +6,8 @@ import { ResilientImage } from './ResilientImage';
 import { EpicEmbers } from './EpicEmbers';
 import { CurtainReveal, EPIC_EASE, MaskedHeadline, TiltCard } from './SlideMotion';
 import { NgocHoiTacticalSVG, RachGamTacticalSVG } from './TacticalMaps';
+import { CUTE_MEMORY_TIPS } from '../data/historicalData';
+import { CuteMemoryNote } from './CuteMemoryStickers';
 import { epicAudio } from '../utils/epicAudio';
 
 interface DecisiveBattleDioramaProps {
@@ -55,7 +57,7 @@ export function DecisiveBattleDiorama({
     >
       <EpicEmbers density={28} />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-5 md:px-10 py-14 md:py-20">
+      <div className="relative z-10 max-w-[1480px] mx-auto px-5 md:px-10 py-14 md:py-20">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -63,17 +65,17 @@ export function DecisiveBattleDiorama({
           transition={{ duration: 0.65, ease: EPIC_EASE }}
           className="pb-8 border-b border-[#2C241D] relative"
         >
-          <div className="flex flex-wrap items-center gap-2.5 text-xs md:text-sm text-[#D4A34B] mb-2.5">
+          <div className="flex flex-wrap items-center gap-3 text-lg md:text-xl text-[#D4A34B] mb-2.5 font-bold">
             <span>{battle.sectionIndex}</span>
             <span aria-hidden="true">·</span>
             <span className="font-mono tabular-nums">{battle.date}</span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#C4B49D]">{battle.location}</span>
+            <span className="text-[#E6D8C2]">{battle.location}</span>
           </div>
 
           <MaskedHeadline
             as="h3"
-            className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold text-[#FAF6EE]"
+            className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-[#FAF6EE] leading-tight"
           >
             {battle.name}
           </MaskedHeadline>
@@ -82,7 +84,7 @@ export function DecisiveBattleDiorama({
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.55, delay: 0.14 }}
-            className="mt-2.5 text-base text-[#D1C6B4] max-w-2xl"
+            className="mt-3 text-2xl md:text-[1.65rem] text-[#EFE8DA] max-w-4xl font-medium leading-snug"
           >
             {battle.subtitle}
           </motion.p>
@@ -105,7 +107,7 @@ export function DecisiveBattleDiorama({
                 src={battle.artwork.src}
                 alt={battle.artwork.alt}
                 title={battle.artwork.title}
-                className="w-full aspect-video max-h-[520px]"
+                className="w-full aspect-video max-h-[580px]"
                 imgClassName="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.05]"
               />
               <div
@@ -117,29 +119,29 @@ export function DecisiveBattleDiorama({
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={() => onInspectArtwork(battle.artwork)}
-                className="absolute bottom-4 right-4 inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#120F0D]/85 hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#42362B] backdrop-blur-sm transition-colors duration-200"
+                className="absolute bottom-4 right-4 inline-flex items-center gap-2 px-5 py-2.5 text-base font-bold bg-[#120F0D]/85 hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#42362B] backdrop-blur-sm transition-colors duration-200"
               >
-                <Maximize2 className="w-3.5 h-3.5" />
+                <Maximize2 className="w-4 h-4" />
                 <span>Phóng to bức họa</span>
               </motion.button>
             </div>
           </CurtainReveal>
-          <p className="mt-2.5 text-xs italic text-[#A99B86]">
+          <p className="mt-3 text-base md:text-lg italic text-[#C4B49D]">
             {battle.artwork.caption}
           </p>
         </div>
 
         {/* 3D Tilt Tactical Cards */}
         <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <TiltCard className="p-6 md:p-7 bg-[#191411] border border-[#3B3026]">
-            <p className="text-base font-bold text-[#D4A34B]">Địa thế trận địa</p>
-            <p className="mt-2.5 text-lg md:text-xl text-[#FAF6EE] leading-relaxed">
+          <TiltCard className="p-7 md:p-8 bg-[#191411] border-2 border-[#3B3026]">
+            <p className="text-xl font-bold text-[#D4A34B]">Địa thế trận địa</p>
+            <p className="mt-3 text-2xl md:text-[1.6rem] text-[#FAF6EE] leading-snug font-medium">
               {battle.terrainAdvantage}
             </p>
           </TiltCard>
-          <TiltCard delay={0.1} className="p-6 md:p-7 bg-[#191411] border border-[#3B3026]">
-            <p className="text-base font-bold text-[#D4A34B]">Nghệ thuật quân sự</p>
-            <p className="mt-2.5 text-lg md:text-xl text-[#FAF6EE] leading-relaxed">
+          <TiltCard delay={0.1} className="p-7 md:p-8 bg-[#191411] border-2 border-[#3B3026]">
+            <p className="text-xl font-bold text-[#D4A34B]">Nghệ thuật quân sự</p>
+            <p className="mt-3 text-2xl md:text-[1.6rem] text-[#FAF6EE] leading-snug font-medium">
               {battle.tacticalArt}
             </p>
           </TiltCard>
@@ -147,9 +149,9 @@ export function DecisiveBattleDiorama({
 
         {/* Interactive SVG Tactical Map + 3 Sliding Phases */}
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-          <div className="lg:col-span-7 bg-[#15110E] border border-[#3B3026] flex flex-col justify-between">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5 border-b border-[#2C241D]">
-              <span className="text-base font-bold text-[#D4A34B]">
+          <div className="lg:col-span-7 bg-[#15110E] border-2 border-[#3B3026] flex flex-col justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[#2C241D]">
+              <span className="text-xl font-bold text-[#D4A34B]">
                 Sơ đồ chiến thuật động
               </span>
               <motion.button
@@ -157,16 +159,16 @@ export function DecisiveBattleDiorama({
                 whileHover={{ scale: 1.04 }}
                 whileTap={{ scale: 0.96 }}
                 onClick={handleReplay}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium bg-[#261E18] hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#3B3026] transition-colors duration-150 whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-base md:text-lg font-bold bg-[#261E18] hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#3B3026] transition-colors duration-150 whitespace-nowrap"
               >
                 {isAutoPlaying ? (
                   <>
-                    <RotateCcw className="w-4 h-4" />
+                    <RotateCcw className="w-5 h-5" />
                     <span>Đang phát...</span>
                   </>
                 ) : (
                   <>
-                    <Play className="w-4 h-4 text-[#D4A34B]" />
+                    <Play className="w-5 h-5 text-[#D4A34B]" />
                     <span>Phát diễn biến</span>
                   </>
                 )}
@@ -183,7 +185,7 @@ export function DecisiveBattleDiorama({
           </div>
 
           <div
-            className="lg:col-span-5 flex flex-col justify-between bg-[#191411] border border-[#3B3026] p-6 md:p-8"
+            className="lg:col-span-5 flex flex-col justify-between bg-[#191411] border-2 border-[#3B3026] p-6 md:p-8"
             style={{ perspective: 900 }}
           >
             <div>
@@ -205,7 +207,7 @@ export function DecisiveBattleDiorama({
                         setActivePhase(phase.id);
                         epicAudio.playBattlePhase(phase.id);
                       }}
-                      className={`relative px-2.5 py-2.5 text-sm md:text-base font-bold transition-colors duration-150 truncate ${
+                      className={`relative px-3 py-3 text-lg md:text-xl font-bold transition-colors duration-150 truncate ${
                         isActive
                           ? 'text-[#FAF6EE]'
                           : 'text-[#CBBCA5] hover:text-[#FAF6EE]'
@@ -234,23 +236,23 @@ export function DecisiveBattleDiorama({
                   transition={{ duration: 0.3, ease: EPIC_EASE }}
                   className="mt-6"
                 >
-                  <div className="flex items-center gap-2 text-base text-[#D4A34B] font-mono tabular-nums font-bold">
+                  <div className="flex items-center gap-2 text-xl text-[#D4A34B] font-mono tabular-nums font-bold">
                     <span>Đợt {currentPhase.id}: {currentPhase.label}</span>
                     <span aria-hidden="true">·</span>
                     <span>{currentPhase.timeframe}</span>
                   </div>
 
-                  <h4 className="mt-2.5 font-display text-2xl md:text-3xl font-bold text-white leading-snug">
+                  <h4 className="mt-2.5 font-display text-3xl md:text-4xl font-bold text-white leading-tight">
                     {currentPhase.headline}
                   </h4>
 
-                  <p className="mt-3.5 text-lg md:text-[19px] text-[#FAF6EE] leading-relaxed">
+                  <p className="mt-4 text-2xl md:text-[1.6rem] text-[#FAF6EE] leading-snug font-medium">
                     {currentPhase.description}
                   </p>
 
                   <div className="mt-6 pt-4 border-t border-[#2C241D]">
-                    <p className="text-base font-bold text-[#D4A34B]">Điểm chốt</p>
-                    <p className="mt-1.5 text-base md:text-lg text-[#EFE8DA] leading-relaxed">
+                    <p className="text-xl font-bold text-[#D4A34B]">Điểm chốt</p>
+                    <p className="mt-1.5 text-xl md:text-2xl text-[#EFE8DA] leading-snug">
                       {currentPhase.tacticalNote}
                     </p>
                   </div>
@@ -258,7 +260,7 @@ export function DecisiveBattleDiorama({
               </AnimatePresence>
             </div>
 
-            <div className="mt-6 pt-3.5 border-t border-[#2C241D] flex items-center justify-between text-sm text-[#C4B49D]">
+            <div className="mt-6 pt-3.5 border-t border-[#2C241D] flex items-center justify-between text-lg text-[#C4B49D]">
               <span>Chọn từng đợt để xem chuyển động</span>
               <span className="font-mono tabular-nums font-bold text-[#D4A34B]">
                 0{activePhase}/03
@@ -266,6 +268,15 @@ export function DecisiveBattleDiorama({
             </div>
           </div>
         </div>
+
+        <CuteMemoryNote
+          tip={
+            battle.id === 'rach-gam'
+              ? CUTE_MEMORY_TIPS.rachGam
+              : CUTE_MEMORY_TIPS.ngocHoi
+          }
+          theme="dark"
+        />
       </div>
     </section>
   );
