@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
+  AnimatePresence,
   motion,
   useMotionTemplate,
   useMotionValue,
   useSpring,
 } from 'motion/react';
+import { List, X } from 'lucide-react';
 
 export const EPIC_EASE: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
@@ -227,6 +229,8 @@ interface SlideRailNavProps {
 
 export function SlideRailNav({ sections, onNavigate }: SlideRailNavProps) {
   const [activeId, setActiveId] = useState<string>(sections[0]?.id ?? '');
+  const [isOpen, setIsOpen] = useState(false);
+  const containerRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const observers: IntersectionObserver[] = [];
@@ -255,54 +259,110 @@ export function SlideRailNav({ sections, onNavigate }: SlideRailNavProps) {
     };
   }, [sections]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(e.target as Node)
+      ) {
+        setIsOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isOpen]);
+
+  const activeSection =
+    sections.find((sec) => sec.id === activeId) ?? sections[0];
+
   return (
     <aside
-      aria-label="Mục lục slide trình chiếu"
-      className="hidden xl:flex fixed right-5 top-1/2 -translate-y-1/2 z-30 flex-col items-end gap-2.5"
+      ref={containerRef}
+      aria-label="Mục lục tổng quan"
+      className="fixed right-[20px] bottom-[22px] z-30 flex flex-col items-end gap-[10px]"
     >
-      <div className="bg-[#120F0D]/85 backdrop-blur-md border border-[#3B3026] px-3.5 py-3.5 flex flex-col gap-2.5 shadow-xl">
-        {sections.map((sec) => {
-          const isActive = activeId === sec.id;
-          return (
-            <button
-              key={sec.id}
-              type="button"
-              onClick={() => onNavigate(sec.id)}
-              className="group flex items-center justify-end gap-3 text-right focus-visible:outline-2 focus-visible:outline-[#D4A34B]"
-              aria-label={`Đi tới slide ${sec.index}: ${sec.label}`}
-            >
-              <span
-                className={`text-sm font-semibold whitespace-nowrap transition-all duration-200 ${
-                  isActive
-                    ? 'text-[#FAF6EE] opacity-100 translate-x-0'
-                    : 'text-[#CBBCA5] opacity-80 group-hover:opacity-100 group-hover:text-[#FAF6EE]'
-                }`}
-              >
-                {sec.label}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: 10, scale: 0.94 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 8, scale: 0.94 }}
+            transition={{ duration: 0.2, ease: EPIC_EASE }}
+            className="bg-[#14100D]/95 backdrop-blur-md border border-[#4A3D31] p-[8px] flex flex-col gap-[4px] shadow-2xl min-w-[186px]"
+          >
+            <div className="px-[10px] pt-[6px] pb-[8px] border-b border-[#2F261F] flex items-center justify-between gap-[8px]">
+              <span className="font-mono text-[11px] font-bold tracking-[0.08em] uppercase text-[#D4A34B]">
+                Mục lục nhanh
               </span>
-              <span className="relative flex items-center justify-center w-8 h-6">
-                {isActive && (
-                  <motion.span
-                    layoutId="slideRailActive"
-                    transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                    className="absolute inset-0 bg-[#9E2A1C] border border-[#D4A34B]/60"
-                    aria-hidden="true"
-                  />
-                )}
-                <span
-                  className={`relative z-10 font-mono text-xs tabular-nums ${
+              <span className="font-mono text-[11px] text-[#A99B86] tabular-nums">
+                {activeSection?.index ?? '01'}/{String(sections.length).padStart(2, '0')}
+              </span>
+            </div>
+
+            {sections.map((sec) => {
+              const isActive = activeId === sec.id;
+              return (
+                <button
+                  key={sec.id}
+                  type="button"
+                  onClick={() => {
+                    onNavigate(sec.id);
+                    setIsOpen(false);
+                  }}
+                  className={`flex items-center justify-between gap-[12px] px-[10px] py-[8px] text-left transition-colors focus-visible:outline-2 focus-visible:outline-[#D4A34B] ${
                     isActive
-                      ? 'text-[#FAF6EE] font-bold'
-                      : 'text-[#A99B86] group-hover:text-[#D4A34B]'
+                      ? 'bg-[#9E2A1C] text-[#FAF6EE]'
+                      : 'text-[#DFD5C5] hover:bg-[#231C16] hover:text-[#FAF6EE]'
                   }`}
+                  aria-label={`Đi tới mục ${sec.index}: ${sec.label}`}
                 >
-                  {sec.index}
-                </span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
+                  <span className="text-[14px] font-semibold whitespace-nowrap">
+                    {sec.label}
+                  </span>
+                  <span
+                    className={`font-mono text-[12px] tabular-nums ${
+                      isActive ? 'text-[#F3D8A4] font-bold' : 'text-[#A99B86]'
+                    }`}
+                  >
+                    {sec.index}
+                  </span>
+                </button>
+              );
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <motion.button
+        type="button"
+        whileHover={{ scale: 1.07 }}
+        whileTap={{ scale: 0.94 }}
+        onClick={() => setIsOpen((v) => !v)}
+        aria-expanded={isOpen}
+        aria-label={isOpen ? 'Đóng mục lục tổng quan' : 'Mở mục lục tổng quan'}
+        title={activeSection ? `Mục lục (${activeSection.label})` : 'Mục lục'}
+        className={`relative w-[48px] h-[48px] rounded-full flex items-center justify-center border-2 shadow-xl backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-[#D4A34B] ${
+          isOpen
+            ? 'bg-[#9E2A1C] text-[#FAF6EE] border-[#D4A34B]'
+            : 'bg-[#14100D]/92 text-[#F3D8A4] border-[#D4A34B]/70 hover:bg-[#221B15]'
+        }`}
+      >
+        {isOpen ? (
+          <X className="w-[20px] h-[20px]" />
+        ) : (
+          <List className="w-[20px] h-[20px]" />
+        )}
+      </motion.button>
     </aside>
   );
 }
