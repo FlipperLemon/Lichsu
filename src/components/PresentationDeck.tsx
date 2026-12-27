@@ -1426,7 +1426,6 @@ export function PresentationDeck({
                                   badge: p.timeframe,
                                   title: p.headline,
                                   body: p.description,
-                                  subnote: `Điểm chốt: ${p.tacticalNote}`,
                                   accent: 'gold',
                                 })),
                               });
@@ -1446,18 +1445,12 @@ export function PresentationDeck({
                             <p className="mt-3 text-2xl sm:text-[1.75rem] text-[#FAF6EE] leading-snug">
                               {xiem.decisiveBattle.phases[rachGamPhase - 1].description}
                             </p>
-                            <div className="mt-4 pt-3 border-t border-[#2C241D]">
-                              <p className="text-xl font-bold text-[#D4A34B]">Điểm chốt</p>
-                              <p className="mt-1 text-xl sm:text-[1.55rem] text-[#E6D8C2] leading-snug">
-                                {xiem.decisiveBattle.phases[rachGamPhase - 1].tacticalNote}
-                              </p>
-                            </div>
                           </motion.div>
                         </AnimatePresence>
                       </div>
 
                       <div className="mt-5 pt-3 border-t border-[#2C241D] flex items-center justify-between text-base sm:text-lg text-[#C4B49D]">
-                        <span>Chạm điểm sáng hoặc Thử tài Chỉ huy</span>
+                        <span>Chạm điểm sáng trên bản đồ</span>
                         <span className="font-mono font-bold text-[#D4A34B]">
                           0{rachGamPhase}/03
                         </span>
@@ -2191,7 +2184,6 @@ export function PresentationDeck({
                                   badge: p.timeframe,
                                   title: p.headline,
                                   body: p.description,
-                                  subnote: `Điểm chốt: ${p.tacticalNote}`,
                                   accent: 'gold',
                                 })),
                               });
@@ -2211,18 +2203,12 @@ export function PresentationDeck({
                             <p className="mt-3 text-2xl sm:text-[1.75rem] text-[#FAF6EE] leading-snug">
                               {thanh.decisiveBattle.phases[ngocHoiPhase - 1].description}
                             </p>
-                            <div className="mt-4 pt-3 border-t border-[#2C241D]">
-                              <p className="text-xl font-bold text-[#D4A34B]">Điểm chốt</p>
-                              <p className="mt-1 text-xl sm:text-[1.55rem] text-[#E6D8C2] leading-snug">
-                                {thanh.decisiveBattle.phases[ngocHoiPhase - 1].tacticalNote}
-                              </p>
-                            </div>
                           </motion.div>
                         </AnimatePresence>
                       </div>
 
                       <div className="mt-5 pt-3 border-t border-[#2C241D] flex items-center justify-between text-base sm:text-lg text-[#C4B49D]">
-                        <span>Chạm điểm sáng hoặc Thử tài Chỉ huy</span>
+                        <span>Chạm điểm sáng trên bản đồ</span>
                         <span className="font-mono font-bold text-[#D4A34B]">
                           0{ngocHoiPhase}/03
                         </span>

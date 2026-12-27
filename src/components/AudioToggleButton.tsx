@@ -72,22 +72,22 @@ export function AudioToggleButton({
     return (
       <motion.button
         type="button"
-        whileHover={{ scale: 1.04 }}
-        whileTap={{ scale: 0.96 }}
+        whileHover={{ scale: 1.07 }}
+        whileTap={{ scale: 0.94 }}
         onClick={toggle}
+        title={enabled ? 'Đang phát trống trận (bấm để tắt)' : 'Bật âm thanh hào hùng'}
         aria-label={enabled ? 'Tắt âm thanh hào hùng' : 'Bật âm thanh hào hùng'}
-        className={`hidden sm:inline-flex fixed bottom-6 left-6 z-30 items-center gap-2.5 px-5 py-3 text-base font-bold border-2 shadow-xl backdrop-blur-md transition-colors whitespace-nowrap shrink-0 ${
+        className={`hidden sm:inline-flex fixed bottom-[22px] left-[20px] z-30 w-[48px] h-[48px] rounded-full items-center justify-center border-2 shadow-xl backdrop-blur-md transition-colors ${
           enabled
             ? 'bg-[#9E2A1C]/95 text-[#FAF6EE] border-[#D4A34B]'
-            : 'bg-[#120F0D]/90 text-[#DFD5C5] border-[#42362B] hover:border-[#D4A34B]'
+            : 'bg-[#14100D]/92 text-[#D4A34B] border-[#42362B] hover:border-[#D4A34B]'
         } ${className}`}
       >
         {enabled ? (
-          <Volume2 className="w-5 h-5 text-[#F3D8A4]" />
+          <Volume2 className="w-[20px] h-[20px] text-[#F3D8A4]" />
         ) : (
-          <VolumeX className="w-5 h-5 text-[#D4A34B]" />
+          <VolumeX className="w-[20px] h-[20px] text-[#D4A34B]" />
         )}
-        <span>{enabled ? 'Đang phát trống trận' : 'Bật âm thanh hào hùng'}</span>
       </motion.button>
     );
   }

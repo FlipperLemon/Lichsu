@@ -259,19 +259,12 @@ export function DecisiveBattleDiorama({
                   <p className="mt-4 text-2xl md:text-[1.6rem] text-[#FAF6EE] leading-snug font-medium">
                     {currentPhase.description}
                   </p>
-
-                  <div className="mt-6 pt-4 border-t border-[#2C241D]">
-                    <p className="text-xl font-bold text-[#D4A34B]">Điểm chốt</p>
-                    <p className="mt-1.5 text-xl md:text-2xl text-[#EFE8DA] leading-snug">
-                      {currentPhase.tacticalNote}
-                    </p>
-                  </div>
                 </motion.div>
               </AnimatePresence>
             </div>
 
             <div className="mt-6 pt-3.5 border-t border-[#2C241D] flex items-center justify-between text-lg text-[#C4B49D]">
-              <span>Chạm điểm sáng trên bản đồ hoặc thử tài Chỉ huy</span>
+              <span>Chạm điểm sáng trên bản đồ để xem chi tiết</span>
               <span className="font-mono tabular-nums font-bold text-[#D4A34B]">
                 0{activePhase}/03
               </span>

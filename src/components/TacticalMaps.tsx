@@ -1,21 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
+import { Compass, MapPin } from 'lucide-react';
 import {
-  CheckCircle2,
-  Compass,
-  Film,
-  Flame,
-  MapPin,
-  Shield,
-  Swords,
-  XCircle,
-} from 'lucide-react';
-import { EpicMotionFilm, getBattleFilmScenes } from './EpicMotionFilm';
-import {
-  COMMANDER_CHALLENGES,
-  NGOC_HOI_FORCES,
   NGOC_HOI_HOTSPOTS,
-  RACH_GAM_FORCES,
   RACH_GAM_HOTSPOTS,
   type BattleHotspot,
 } from '../data/historicalData';
@@ -953,27 +940,11 @@ export function InteractiveBattleMapPanel({
   locationLabel,
   activePhase,
   onSelectPhase,
-  showForcesTab = true,
-  compact = false,
-  forceMapTick = 0,
-  onOpenFilmModal,
 }: InteractiveBattleMapPanelProps) {
   const hotspots = battleId === 'rach-gam' ? RACH_GAM_HOTSPOTS : NGOC_HOI_HOTSPOTS;
-  const challenge = COMMANDER_CHALLENGES[battleId];
-  const battleFilmScenes = getBattleFilmScenes(battleId);
-
-  const [viewMode, setViewMode] = useState<'map' | 'film' | 'command' | 'forces'>('map');
   const [selectedHotspotId, setSelectedHotspotId] = useState<string>(
     hotspots[hotspots.length - 1].id
   );
-  const [strikeCount, setStrikeCount] = useState(0);
-  const [pickedOptionId, setPickedOptionId] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (forceMapTick > 0) {
-      setViewMode('map');
-    }
-  }, [forceMapTick]);
 
   const selectedHotspot =
     hotspots.find((h) => h.id === selectedHotspotId) ?? hotspots[0];
@@ -985,414 +956,85 @@ export function InteractiveBattleMapPanel({
     onSelectPhase(spot.phaseHint);
   };
 
-  const handleTriggerStrike = () => {
-    epicAudio.enableIfNotMuted();
-    epicAudio.playBattlePhase(3);
-    setViewMode('map');
-    onSelectPhase(3);
-    setStrikeCount((c) => c + 1);
-    setSelectedHotspotId(hotspots[hotspots.length - 1].id);
-  };
-
-  const handlePickCommandOption = (optId: string, isOptimal: boolean, mapPhase: number) => {
-    epicAudio.enableIfNotMuted();
-    setPickedOptionId(optId);
-    onSelectPhase(mapPhase);
-    if (isOptimal) {
-      epicAudio.playVictoryFanfare();
-      setStrikeCount((c) => c + 1);
-    } else {
-      epicAudio.playWarDrum(0.45, 52);
-    }
-  };
-
-  const pickedOption = challenge.options.find((o) => o.id === pickedOptionId) ?? null;
-
   return (
     <div className="bg-[#15110E] border-2 border-[#3B3026] flex flex-col justify-between h-full">
-      {/* Interactive Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-5 py-3.5 border-b border-[#2C241D]">
-        <div className="inline-flex flex-wrap bg-[#120F0D] border border-[#2C241D] p-1 gap-1">
-          <button
-            type="button"
-            onClick={() => {
-              epicAudio.playTap();
-              setViewMode('map');
-            }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-base md:text-lg font-bold transition-colors whitespace-nowrap ${
-              viewMode === 'map'
-                ? 'bg-[#9E2A1C] text-[#FAF6EE]'
-                : 'text-[#CBBCA5] hover:text-[#FAF6EE]'
-            }`}
-          >
-            <Compass className="w-4 h-4" />
-            <span>Bản đồ điểm nóng</span>
-          </button>
+      {/* Minimal Header */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-[#2C241D]">
+        <div className="inline-flex items-center gap-2 text-base md:text-lg font-bold text-[#F3D8A4]">
+          <Compass className="w-4 h-4 text-[#D4A34B]" />
+          <span>Bản đồ điểm nóng</span>
+        </div>
+        <span className="font-mono text-sm text-[#A99B86]">
+          {locationLabel}
+        </span>
+      </div>
 
-          <button
-            type="button"
-            onClick={() => {
-              epicAudio.enableIfNotMuted();
-              epicAudio.playTap();
-              setViewMode('film');
-            }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-base md:text-lg font-bold transition-colors whitespace-nowrap ${
-              viewMode === 'film'
-                ? 'bg-[#9E2A1C] text-[#FAF6EE]'
-                : 'text-[#F3D8A4] hover:text-white'
-            }`}
-          >
-            <Film className="w-4 h-4 text-[#D4A34B]" />
-            <span>Phim trận đánh</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              epicAudio.playTap();
-              setViewMode('command');
-            }}
-            className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-base md:text-lg font-bold transition-colors whitespace-nowrap ${
-              viewMode === 'command'
-                ? 'bg-[#D4A34B] text-[#120F0D]'
-                : 'text-[#F3D8A4] hover:text-white'
-            }`}
-          >
-            <Swords className="w-4 h-4" />
-            <span>Thử tài Chỉ huy</span>
-          </button>
-
-          {showForcesTab && (
-            <button
-              type="button"
-              onClick={() => {
-                epicAudio.playTap();
-                setViewMode('forces');
-              }}
-              className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-base md:text-lg font-bold transition-colors whitespace-nowrap ${
-                viewMode === 'forces'
-                  ? 'bg-[#9E2A1C] text-[#FAF6EE]'
-                  : 'text-[#CBBCA5] hover:text-[#FAF6EE]'
-              }`}
-            >
-              <Shield className="w-4 h-4" />
-              <span>{battleId === 'rach-gam' ? 'Binh lực & Hỏa công' : 'Vũ khí phá lũy'}</span>
-            </button>
+      {/* Main Hotspot Map Body */}
+      <div className="flex-1 flex flex-col justify-between p-3 sm:p-4 gap-3">
+        <div className="relative">
+          {battleId === 'rach-gam' ? (
+            <RachGamTacticalSVG
+              activePhase={activePhase}
+              selectedHotspotId={selectedHotspotId}
+              onSelectHotspot={handleSelectHotspot}
+              strikeCount={0}
+            />
+          ) : (
+            <NgocHoiTacticalSVG
+              activePhase={activePhase}
+              selectedHotspotId={selectedHotspotId}
+              onSelectHotspot={handleSelectHotspot}
+              strikeCount={0}
+            />
           )}
         </div>
 
-        <div className="flex items-center gap-2.5">
-          <motion.button
-            type="button"
-            whileHover={{ scale: 1.04 }}
-            whileTap={{ scale: 0.95 }}
-            onClick={handleTriggerStrike}
-            className="inline-flex items-center gap-2 px-4 py-2 text-base md:text-lg font-bold bg-[#9E2A1C] hover:bg-[#B83424] text-[#FAF6EE] border border-[#D4A34B]/70 transition-colors whitespace-nowrap"
-          >
-            <Flame className="w-5 h-5 text-[#F3D8A4]" />
-            <span>
-              {battleId === 'rach-gam' ? 'Khai hỏa Hỏa công!' : 'Tổng tiến công!'}
-            </span>
-          </motion.button>
-        </div>
-      </div>
-
-      {/* Main Interactive Body */}
-      <div className="flex-1 flex flex-col justify-between p-3 sm:p-4 gap-3">
-        {viewMode === 'map' && (
-          <>
-            <motion.div
-              key={`shake-${strikeCount}`}
-              animate={
-                strikeCount > 0
-                  ? { x: [0, -7, 7, -4, 4, 0], y: [0, 3, -3, 2, 0] }
-                  : undefined
-              }
-              transition={{ duration: 0.45 }}
-              className="relative"
-            >
-              {battleId === 'rach-gam' ? (
-                <RachGamTacticalSVG
-                  activePhase={activePhase}
-                  selectedHotspotId={selectedHotspotId}
-                  onSelectHotspot={handleSelectHotspot}
-                  strikeCount={strikeCount}
-                />
-              ) : (
-                <NgocHoiTacticalSVG
-                  activePhase={activePhase}
-                  selectedHotspotId={selectedHotspotId}
-                  onSelectHotspot={handleSelectHotspot}
-                  strikeCount={strikeCount}
-                />
-              )}
-            </motion.div>
-
-            {/* Quick Landmark Strip + Live Hotspot Intelligence Drawer */}
-            <div className="bg-[#1B1613] border border-[#3B3026] p-3.5 sm:p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#2C241D]">
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {hotspots.map((spot) => {
-                    const active = spot.id === selectedHotspot.id;
-                    return (
-                      <button
-                        key={spot.id}
-                        type="button"
-                        onClick={() => handleSelectHotspot(spot)}
-                        className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm sm:text-base font-bold border transition-colors whitespace-nowrap ${
-                          active
-                            ? 'bg-[#D4A34B] text-[#120F0D] border-[#D4A34B]'
-                            : 'bg-[#120F0D] text-[#E6D8C2] border-[#3B3026] hover:border-[#D4A34B]'
-                        }`}
-                      >
-                        <MapPin className="w-3.5 h-3.5" />
-                        <span>{spot.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-                <span className="hidden xl:inline font-mono text-sm text-[#A99B86]">
-                  {locationLabel}
-                </span>
-              </div>
-
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={selectedHotspot.id}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.22, ease: EPIC_EASE }}
-                  className="mt-3"
-                >
-                  <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h4 className="font-display text-2xl sm:text-3xl font-bold text-[#FAF6EE]">
-                      {selectedHotspot.title}
-                    </h4>
-                    <span className="font-mono text-base sm:text-lg font-bold text-[#D4A34B]">
-                      {selectedHotspot.tag}
-                    </span>
-                  </div>
-                  <p className="mt-2 text-xl sm:text-2xl text-[#EFE8DA] leading-snug font-medium">
-                    {selectedHotspot.detail}
-                  </p>
-                  <p className="mt-2.5 pt-2.5 border-t border-[#2C241D] text-lg sm:text-xl font-bold text-[#F3D8A4] leading-snug">
-                    ★ Bất ngờ ít người biết: {selectedHotspot.surpriseFact}
-                  </p>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </>
-        )}
-
-        {viewMode === 'film' && (
-          <div className="flex-1 flex flex-col justify-center">
-            <EpicMotionFilm
-              scenes={battleFilmScenes}
-              initialSceneIndex={battleId === 'rach-gam' ? 1 : 1}
-              autoPlay={true}
-              compact={compact}
-              onExpandModal={
-                onOpenFilmModal
-                  ? () => onOpenFilmModal(battleId === 'rach-gam' ? 1 : 3)
-                  : undefined
-              }
-            />
-          </div>
-        )}
-
-        {viewMode === 'command' && (
-          <div className="flex-1 flex flex-col justify-between gap-4 p-2 sm:p-3">
-            <div>
-              <p className="font-mono text-lg sm:text-xl font-bold text-[#D4A34B]">
-                Tình huống chiến trường · Quyền Tổng Chỉ Huy
-              </p>
-              <h4 className="mt-1.5 font-display text-3xl sm:text-4xl font-bold text-white leading-snug">
-                {challenge.prompt}
-              </h4>
-              <p className="mt-2 text-xl sm:text-2xl text-[#E6D8C2]">
-                {challenge.situation}
-              </p>
-
-              <div className="mt-4 space-y-3">
-                {challenge.options.map((opt, idx) => {
-                  const isSelected = pickedOptionId === opt.id;
-                  const letter = String.fromCharCode(65 + idx);
-                  let cardClass =
-                    'bg-[#191411] border-[#3B3026] text-[#FAF6EE] hover:border-[#D4A34B]';
-
-                  if (isSelected) {
-                    cardClass = opt.isOptimal
-                      ? 'bg-[#1B3B28] border-[#52B77C] text-white'
-                      : 'bg-[#4E1B16] border-[#DC4C3E] text-[#FAF6EE]';
-                  }
-
-                  return (
-                    <motion.button
-                      key={opt.id}
-                      type="button"
-                      whileTap={{ scale: 0.99 }}
-                      onClick={() =>
-                        handlePickCommandOption(
-                          opt.id,
-                          opt.isOptimal,
-                          opt.mapActionPhase
-                        )
-                      }
-                      className={`w-full text-left p-4 sm:p-5 border-2 transition-colors flex items-center justify-between gap-3 ${cardClass}`}
-                    >
-                      <div className="flex items-start gap-3">
-                        <span className="font-mono text-2xl font-bold text-[#D4A34B] shrink-0">
-                          {letter}.
-                        </span>
-                        <span className="text-xl sm:text-2xl font-semibold leading-snug">
-                          {opt.label}
-                        </span>
-                      </div>
-                      {isSelected &&
-                        (opt.isOptimal ? (
-                          <CheckCircle2 className="w-7 h-7 text-[#67D595] shrink-0" />
-                        ) : (
-                          <XCircle className="w-7 h-7 text-[#E86D61] shrink-0" />
-                        ))}
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <AnimatePresence mode="wait">
-              {pickedOption ? (
-                <motion.div
-                  key={pickedOption.id}
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className={`p-4 sm:p-5 border-2 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                    pickedOption.isOptimal
-                      ? 'bg-[#172B1F] border-[#52B77C]/70'
-                      : 'bg-[#2C1411] border-[#DC4C3E]/70'
+        {/* Clean Landmark Selector + Concise Detail Card */}
+        <div className="bg-[#1B1613] border border-[#3B3026] p-3.5 sm:p-4">
+          <div className="flex flex-wrap items-center gap-1.5 pb-2.5 border-b border-[#2C241D]">
+            {hotspots.map((spot) => {
+              const active = spot.id === selectedHotspot.id;
+              return (
+                <button
+                  key={spot.id}
+                  type="button"
+                  onClick={() => handleSelectHotspot(spot)}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-sm sm:text-base font-bold border transition-colors whitespace-nowrap ${
+                    active
+                      ? 'bg-[#D4A34B] text-[#120F0D] border-[#D4A34B]'
+                      : 'bg-[#120F0D] text-[#E6D8C2] border-[#3B3026] hover:border-[#D4A34B]'
                   }`}
                 >
-                  <div>
-                    <p
-                      className={`font-display text-2xl sm:text-3xl font-bold ${
-                        pickedOption.isOptimal ? 'text-[#8BE8B1]' : 'text-[#F6A59D]'
-                      }`}
-                    >
-                      {pickedOption.verdictTitle}
-                    </p>
-                    <p className="mt-1 text-lg sm:text-xl text-[#FAF6EE] leading-snug">
-                      {pickedOption.outcome}
-                    </p>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      epicAudio.playTap();
-                      setViewMode('map');
-                    }}
-                    className="px-5 py-3 text-lg font-bold bg-[#D4A34B] hover:bg-[#E5B865] text-[#120F0D] whitespace-nowrap shrink-0"
-                  >
-                    Xem trên bản đồ →
-                  </button>
-                </motion.div>
-              ) : (
-                <div className="p-4 bg-[#191411] border border-[#2C241D] text-lg sm:text-xl text-[#CBBCA5]">
-                  Mời cả lớp chọn nhanh phương án A, B hoặc C để xem cục diện bản đồ thay đổi ra sao!
-                </div>
-              )}
-            </AnimatePresence>
+                  <MapPin className="w-3.5 h-3.5" />
+                  <span>{spot.label}</span>
+                </button>
+              );
+            })}
           </div>
-        )}
 
-        {viewMode === 'forces' && (
-          <div className="flex-1 flex flex-col justify-center space-y-4 p-2">
-            {battleId === 'rach-gam' ? (
-              <>
-                <div className="p-5 bg-[#191411] border border-[#3B3026] space-y-4">
-                  <div>
-                    <div className="flex justify-between text-xl sm:text-2xl font-bold text-[#FAF6EE] mb-1.5">
-                      <span>{RACH_GAM_FORCES.xiemLabel}</span>
-                      <span className="font-mono text-[#D4A34B]">
-                        {RACH_GAM_FORCES.xiemCount}
-                      </span>
-                    </div>
-                    <div className="h-4 bg-[#261E18] overflow-hidden">
-                      <motion.div
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: RACH_GAM_FORCES.xiemPercent / 100 }}
-                        transition={{ duration: 0.8, ease: EPIC_EASE }}
-                        className="h-full w-full bg-[#8C7E6A] origin-left"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <div className="flex justify-between text-xl sm:text-2xl font-bold text-[#FAF6EE] mb-1.5">
-                      <span>{RACH_GAM_FORCES.taySonLabel}</span>
-                      <span className="font-mono text-[#E88578]">
-                        {RACH_GAM_FORCES.taySonCount}
-                      </span>
-                    </div>
-                    <div className="h-4 bg-[#261E18] overflow-hidden">
-                      <motion.div
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: RACH_GAM_FORCES.taySonPercent / 100 }}
-                        transition={{ duration: 0.8, delay: 0.15, ease: EPIC_EASE }}
-                        className="h-full w-full bg-[#9E2A1C] origin-left"
-                      />
-                    </div>
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {RACH_GAM_FORCES.weapons.map((w) => (
-                    <div
-                      key={w.name}
-                      className="p-5 bg-[#1B1613] border border-[#3B3026]"
-                    >
-                      <p className="font-display text-2xl sm:text-3xl font-bold text-[#F3D8A4]">
-                        {w.name}
-                      </p>
-                      <p className="mt-2 text-xl sm:text-2xl text-[#EFE8DA] leading-snug">
-                        {w.role}
-                      </p>
-                      <p className="mt-2.5 font-mono text-lg font-bold text-[#D4A34B]">
-                        Kết quả: {w.impact}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </>
-            ) : (
-              <div className="space-y-3.5">
-                {NGOC_HOI_FORCES.weapons.map((w, idx) => (
-                  <motion.div
-                    key={w.name}
-                    initial={{ opacity: 0, x: -12 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: idx * 0.1 }}
-                    className="p-5 bg-[#191411] border border-[#3B3026]"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="font-display text-2xl sm:text-3xl font-bold text-[#F3D8A4]">
-                        0{idx + 1}. {w.name}
-                      </p>
-                      <Shield className="w-6 h-6 text-[#D4A34B]" />
-                    </div>
-                    <p className="mt-2 text-xl sm:text-2xl text-[#FAF6EE] leading-snug">
-                      {w.role}
-                    </p>
-                    <p className="mt-2 font-mono text-lg font-bold text-[#D4A34B]">
-                      Tác dụng: {w.impact}
-                    </p>
-                  </motion.div>
-                ))}
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={selectedHotspot.id}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.22, ease: EPIC_EASE }}
+              className="mt-3"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h4 className="font-display text-xl sm:text-2xl font-bold text-[#FAF6EE]">
+                  {selectedHotspot.title}
+                </h4>
+                <span className="font-mono text-sm sm:text-base font-bold text-[#D4A34B]">
+                  {selectedHotspot.tag}
+                </span>
               </div>
-            )}
-          </div>
-        )}
+              <p className="mt-1.5 text-lg sm:text-xl text-[#EFE8DA] leading-snug">
+                {selectedHotspot.detail}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
       </div>
     </div>
   );
