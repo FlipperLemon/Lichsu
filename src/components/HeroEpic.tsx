@@ -1,6 +1,6 @@
 import { useRef } from 'react';
 import { motion, useScroll, useTransform } from 'motion/react';
-import { ArrowDownRight, Maximize2, Presentation } from 'lucide-react';
+import { ArrowDownRight, Film, Maximize2, Presentation } from 'lucide-react';
 import { ARTWORK_PLATES, HERO_METRICS, type ArtworkPlate } from '../data/historicalData';
 import { ResilientImage } from './ResilientImage';
 import { EpicEmbers } from './EpicEmbers';
@@ -12,6 +12,7 @@ interface HeroEpicProps {
   onNavigate: (sectionId: string) => void;
   onInspectArtwork: (plate: ArtworkPlate) => void;
   onStartPresentation: () => void;
+  onOpenFilm: () => void;
   activeFilter: 'all' | 'xiem' | 'thanh';
   onFilterChange: (filter: 'all' | 'xiem' | 'thanh') => void;
 }
@@ -26,6 +27,7 @@ export function HeroEpic({
   onNavigate,
   onInspectArtwork,
   onStartPresentation,
+  onOpenFilm,
   activeFilter,
   onFilterChange,
 }: HeroEpicProps) {
@@ -135,10 +137,21 @@ export function HeroEpic({
                 whileHover={{ scale: 1.03 }}
                 whileTap={{ scale: 0.97 }}
                 onClick={onStartPresentation}
-                className="inline-flex items-center gap-2.5 px-8 py-4 text-xl font-bold bg-[#9E2A1C] hover:bg-[#B43323] text-[#FAF6EE] transition-colors duration-200 whitespace-nowrap shrink-0 shadow-lg shadow-black/40 focus-visible:outline-2 focus-visible:outline-[#D4A34B]"
+                className="inline-flex items-center gap-2.5 px-8 py-4 text-xl md:text-2xl font-bold bg-[#9E2A1C] hover:bg-[#B43323] text-[#FAF6EE] transition-colors duration-200 whitespace-nowrap shrink-0 shadow-lg shadow-black/40 focus-visible:outline-2 focus-visible:outline-[#D4A34B]"
               >
                 <Presentation className="w-6 h-6 text-[#F3D8A4]" />
                 <span>Trình chiếu Slide</span>
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={onOpenFilm}
+                className="inline-flex items-center gap-2.5 px-7 py-4 text-xl md:text-2xl font-bold bg-[#D4A34B] hover:bg-[#E4B864] text-[#120F0D] transition-colors duration-200 whitespace-nowrap shrink-0 shadow-lg shadow-black/40 focus-visible:outline-2 focus-visible:outline-[#FAF6EE]"
+              >
+                <Film className="w-6 h-6" />
+                <span>Xem Phim Sử Thi Động</span>
               </motion.button>
 
               <motion.button

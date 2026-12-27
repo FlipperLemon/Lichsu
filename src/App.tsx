@@ -22,6 +22,12 @@ import { PresentationDeck } from './components/PresentationDeck';
 import { SlideRailNav, type RailSection } from './components/SlideMotion';
 import { AudioToggleButton } from './components/AudioToggleButton';
 import { CampaignQuizPanel } from './components/CuteMemoryStickers';
+import { EpicFilmModal } from './components/EpicMotionFilm';
+import {
+  SpotlightFocusModal,
+  useFontScale,
+  type SpotlightSession,
+} from './components/SpotlightFocus';
 import { epicAudio } from './utils/epicAudio';
 
 export default function App() {
@@ -33,12 +39,22 @@ export default function App() {
   );
   const [isPresentationOpen, setIsPresentationOpen] = useState(false);
   const [presentationStartSlide, setPresentationStartSlide] = useState(0);
+  const [isFilmModalOpen, setIsFilmModalOpen] = useState(false);
+  const [filmStartScene, setFilmStartScene] = useState(0);
+  const [fontScale, setFontScale] = useFontScale();
+  const [spotlight, setSpotlight] = useState<SpotlightSession | null>(null);
 
   const handleOpenPresentation = (startIdx = 0) => {
     epicAudio.enableIfNotMuted();
     epicAudio.playSlideTransition();
     setPresentationStartSlide(startIdx);
     setIsPresentationOpen(true);
+  };
+
+  const handleOpenFilm = (startSceneIdx = 0) => {
+    epicAudio.enableIfNotMuted();
+    setFilmStartScene(startSceneIdx);
+    setIsFilmModalOpen(true);
   };
 
   const handleNavigate = (sectionId: string) => {
@@ -100,6 +116,8 @@ export default function App() {
         <TopBar
           onNavigate={handleNavigate}
           onStartPresentation={() => handleOpenPresentation(0)}
+          fontScale={fontScale}
+          onChangeFontScale={setFontScale}
         />
 
         <SlideRailNav sections={railSections} onNavigate={handleNavigate} />
@@ -110,6 +128,7 @@ export default function App() {
             onNavigate={handleNavigate}
             onInspectArtwork={setInspectedPlate}
             onStartPresentation={() => handleOpenPresentation(0)}
+            onOpenFilm={() => handleOpenFilm(0)}
             activeFilter={activeFilter}
             onFilterChange={setActiveFilter}
           />
@@ -124,11 +143,13 @@ export default function App() {
                 onInspectArtwork={setInspectedPlate}
                 onJumpToBattle={handleNavigate}
                 onOpenSlideAt={handleOpenPresentation}
+                onOpenSpotlight={setSpotlight}
               />
               <DecisiveBattleDiorama
                 battle={xiemCampaign.decisiveBattle}
                 anchorId="quyet-chien-rach-gam"
                 onInspectArtwork={setInspectedPlate}
+                onOpenFilm={handleOpenFilm}
               />
               <section
                 aria-label="Câu hỏi ôn tập kháng chiến chống quân Xiêm"
@@ -159,11 +180,13 @@ export default function App() {
                 onInspectArtwork={setInspectedPlate}
                 onJumpToBattle={handleNavigate}
                 onOpenSlideAt={handleOpenPresentation}
+                onOpenSpotlight={setSpotlight}
               />
               <DecisiveBattleDiorama
                 battle={thanhCampaign.decisiveBattle}
                 anchorId="quyet-chien-ngoc-hoi"
                 onInspectArtwork={setInspectedPlate}
+                onOpenFilm={handleOpenFilm}
               />
               <section
                 aria-label="Câu hỏi ôn tập kháng chiến chống quân Thanh"
@@ -184,7 +207,11 @@ export default function App() {
             </>
           )}
 
-          <ComparisonAndGallery onInspectArtwork={setInspectedPlate} />
+          <ComparisonAndGallery
+            onInspectArtwork={setInspectedPlate}
+            onOpenFilm={handleOpenFilm}
+            onOpenSpotlight={setSpotlight}
+          />
         </main>
 
         <footer className="bg-[#120F0D] text-[#B3A58F] border-t border-[#2C241D]">
@@ -245,6 +272,25 @@ export default function App() {
           initialSlideIndex={presentationStartSlide}
           onClose={() => setIsPresentationOpen(false)}
           onInspectArtwork={setInspectedPlate}
+          onOpenFilm={handleOpenFilm}
+          fontScale={fontScale}
+          onChangeFontScale={setFontScale}
+          onOpenSpotlight={setSpotlight}
+          isSpotlightOpen={Boolean(spotlight)}
+        />
+
+        <EpicFilmModal
+          isOpen={isFilmModalOpen}
+          initialSceneIndex={filmStartScene}
+          onClose={() => setIsFilmModalOpen(false)}
+        />
+
+        <SpotlightFocusModal
+          session={spotlight}
+          onChangeIndex={(nextIdx) =>
+            setSpotlight((prev) => (prev ? { ...prev, index: nextIdx } : prev))
+          }
+          onClose={() => setSpotlight(null)}
         />
 
         <ArtworkLightbox

@@ -10,9 +10,8 @@ import {
   StaggeredQuote,
   TiltCard,
 } from './SlideMotion';
-import { CUTE_MEMORY_TIPS } from '../data/historicalData';
-import { CuteMemoryNote } from './CuteMemoryStickers';
 import { epicAudio } from '../utils/epicAudio';
+import { ZoomCornerIcon, type SpotlightSession } from './SpotlightFocus';
 
 interface CampaignChronicleProps {
   campaign: CampaignData;
@@ -22,6 +21,7 @@ interface CampaignChronicleProps {
   onInspectArtwork: (plate: ArtworkPlate) => void;
   onJumpToBattle: (battleId: string) => void;
   onOpenSlideAt: (slideIdx: number) => void;
+  onOpenSpotlight?: (session: SpotlightSession) => void;
 }
 
 export function CampaignChronicle({
@@ -32,6 +32,7 @@ export function CampaignChronicle({
   onInspectArtwork,
   onJumpToBattle,
   onOpenSlideAt,
+  onOpenSpotlight,
 }: CampaignChronicleProps) {
   const [activeEventId, setActiveEventId] = useState<string>(
     campaign.developments[0]?.id ?? ''
@@ -136,29 +137,57 @@ export function CampaignChronicle({
               <TiltCard
                 key={point.index}
                 delay={index * 0.1}
-                className="bg-[#EFE8DA] border-2 border-[#CBBCA5] hover:border-[#9E2A1C] p-7 md:p-8 transition-colors duration-200"
+                className="group relative bg-[#EFE8DA] border-2 border-[#CBBCA5] hover:border-[#9E2A1C] p-7 md:p-8 transition-colors duration-200 cursor-zoom-in"
               >
-                <span className="font-mono tabular-nums text-3xl md:text-4xl text-[#9E2A1C] font-bold">
-                  {point.index}
-                </span>
-                <h4 className="mt-2.5 font-display text-3xl md:text-[2rem] font-bold text-[#1C1714] leading-tight">
-                  {point.title}
-                </h4>
-                <p className="mt-3 text-2xl md:text-[1.6rem] text-[#1C1714] leading-snug font-medium">
-                  {point.description}
-                </p>
+                <div
+                  role="button"
+                  tabIndex={0}
+                  onClick={() =>
+                    onOpenSpotlight?.({
+                      theme: 'light',
+                      index,
+                      items: campaign.causes.points.map((p) => ({
+                        id: `${campaign.id}-cause-${p.index}`,
+                        eyebrow: `${campaign.title} · Nguyên nhân ${p.index}`,
+                        badge: p.index,
+                        title: p.title,
+                        body: p.description,
+                      })),
+                    })
+                  }
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      onOpenSpotlight?.({
+                        theme: 'light',
+                        index,
+                        items: campaign.causes.points.map((p) => ({
+                          id: `${campaign.id}-cause-${p.index}`,
+                          eyebrow: `${campaign.title} · Nguyên nhân ${p.index}`,
+                          badge: p.index,
+                          title: p.title,
+                          body: p.description,
+                        })),
+                      });
+                    }
+                  }}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <span className="font-mono tabular-nums text-3xl md:text-4xl text-[#9E2A1C] font-bold">
+                      {point.index}
+                    </span>
+                    <ZoomCornerIcon />
+                  </div>
+                  <h4 className="mt-2.5 font-display text-3xl md:text-[2rem] font-bold text-[#1C1714] leading-tight">
+                    {point.title}
+                  </h4>
+                  <p className="mt-3 text-2xl md:text-[1.6rem] text-[#1C1714] leading-snug font-medium">
+                    {point.description}
+                  </p>
+                </div>
               </TiltCard>
             ))}
           </div>
-
-          <CuteMemoryNote
-            tip={
-              campaign.id === 'xiem'
-                ? CUTE_MEMORY_TIPS.xiemCauses
-                : CUTE_MEMORY_TIPS.thanhCauses
-            }
-            theme="light"
-          />
         </div>
 
         {/* 02. Leadership with Curtain Image Wipe & Staggered Quote */}
@@ -217,8 +246,27 @@ export function CampaignChronicle({
                   {campaign.leadership.chiefBio}
                 </p>
 
-                <blockquote className="py-5 border-y border-[#CBBCA5] text-2xl md:text-4xl font-display italic text-[#1C1714] leading-snug">
+                <blockquote
+                  onClick={() =>
+                    onOpenSpotlight?.({
+                      theme: 'dark',
+                      index: 0,
+                      items: [
+                        {
+                          id: `${campaign.id}-quote`,
+                          eyebrow: `${campaign.leadership.chiefTitle} · ${campaign.leadership.chiefName}`,
+                          title: 'Lời Hịch / Khí Phách Chỉ Huy',
+                          quote: campaign.leadership.keyQuote,
+                          body: campaign.leadership.chiefBio,
+                          accent: 'gold',
+                        },
+                      ],
+                    })
+                  }
+                  className="group relative py-5 border-y border-[#CBBCA5] hover:border-[#9E2A1C] text-2xl md:text-4xl font-display italic text-[#1C1714] leading-snug cursor-zoom-in transition-colors"
+                >
                   “<StaggeredQuote text={campaign.leadership.keyQuote} delay={0.12} />”
+                  <ZoomCornerIcon className="absolute top-2 right-0" />
                 </blockquote>
               </div>
 
@@ -227,19 +275,56 @@ export function CampaignChronicle({
                   <TiltCard
                     key={cmd.name}
                     delay={idx * 0.08}
-                    className="p-6 bg-[#EFE8DA] border-2 border-[#CBBCA5] hover:border-[#9E2A1C] transition-colors"
+                    className="group p-6 bg-[#EFE8DA] border-2 border-[#CBBCA5] hover:border-[#9E2A1C] transition-colors cursor-zoom-in"
                   >
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="font-display text-2xl md:text-3xl font-bold text-[#1C1714]">
-                        {cmd.name}
+                    <div
+                      role="button"
+                      tabIndex={0}
+                      onClick={() =>
+                        onOpenSpotlight?.({
+                          theme: 'dark',
+                          index: idx,
+                          items: campaign.leadership.commanders.map((c) => ({
+                            id: `${campaign.id}-cmd-${c.name}`,
+                            eyebrow: `Bộ Chỉ Huy · ${c.title}`,
+                            title: c.name,
+                            body: c.role,
+                            accent: 'gold',
+                          })),
+                        })
+                      }
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          onOpenSpotlight?.({
+                            theme: 'dark',
+                            index: idx,
+                            items: campaign.leadership.commanders.map((c) => ({
+                              id: `${campaign.id}-cmd-${c.name}`,
+                              eyebrow: `Bộ Chỉ Huy · ${c.title}`,
+                              title: c.name,
+                              body: c.role,
+                              accent: 'gold',
+                            })),
+                          });
+                        }
+                      }}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <p className="font-display text-2xl md:text-3xl font-bold text-[#1C1714]">
+                            {cmd.name}
+                          </p>
+                          <span className="text-lg font-bold text-[#9E2A1C] block">
+                            {cmd.title}
+                          </span>
+                        </div>
+                        <ZoomCornerIcon />
+                      </div>
+                      <p className="mt-2.5 text-xl md:text-[1.35rem] text-[#1C1714] leading-snug">
+                        {cmd.role}
                       </p>
-                      <span className="text-lg font-bold text-[#9E2A1C] shrink-0">
-                        {cmd.title}
-                      </span>
                     </div>
-                    <p className="mt-2.5 text-xl md:text-[1.35rem] text-[#1C1714] leading-snug">
-                      {cmd.role}
-                    </p>
                   </TiltCard>
                 ))}
               </div>
@@ -309,7 +394,27 @@ export function CampaignChronicle({
               })}
             </div>
 
-            <div className="lg:col-span-5 bg-[#EFE8DA] border-2 border-[#CBBCA5] p-7 md:p-8" style={{ perspective: 900 }}>
+            <div
+              onClick={() => {
+                const idx = campaign.developments.findIndex(
+                  (d) => d.id === selectedEvent.id
+                );
+                onOpenSpotlight?.({
+                  theme: 'light',
+                  index: Math.max(0, idx),
+                  items: campaign.developments.map((d) => ({
+                    id: d.id,
+                    eyebrow: `${d.phase} · ${d.date}`,
+                    badge: d.date,
+                    title: d.title,
+                    body: d.detail,
+                    subnote: d.summary,
+                  })),
+                });
+              }}
+              className="group lg:col-span-5 bg-[#EFE8DA] border-2 border-[#CBBCA5] hover:border-[#9E2A1C] p-7 md:p-8 cursor-zoom-in transition-colors"
+              style={{ perspective: 900 }}
+            >
               <AnimatePresence mode="wait">
                 <motion.div
                   key={selectedEvent.id}
@@ -318,10 +423,13 @@ export function CampaignChronicle({
                   exit={{ opacity: 0, rotateX: -10, y: -10, filter: 'blur(3px)' }}
                   transition={{ duration: 0.34, ease: EPIC_EASE }}
                 >
-                  <div className="flex items-center gap-2 text-xl font-bold text-[#9E2A1C] font-mono tabular-nums">
-                    <span>{selectedEvent.phase}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{selectedEvent.date}</span>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xl font-bold text-[#9E2A1C] font-mono tabular-nums">
+                      <span>{selectedEvent.phase}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{selectedEvent.date}</span>
+                    </div>
+                    <ZoomCornerIcon />
                   </div>
                   <h4 className="mt-2.5 font-display text-3xl md:text-4xl font-bold text-[#1C1714] leading-tight">
                     {selectedEvent.title}
@@ -332,7 +440,10 @@ export function CampaignChronicle({
                   <div className="mt-6 pt-4 border-t border-[#CBBCA5] flex justify-end">
                     <button
                       type="button"
-                      onClick={() => onJumpToBattle(battleAnchorId)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onJumpToBattle(battleAnchorId);
+                      }}
                       className="text-xl text-[#9E2A1C] font-bold hover:underline inline-flex items-center gap-2"
                     >
                       <span>Xem trận quyết chiến</span>
@@ -360,15 +471,34 @@ export function CampaignChronicle({
               <h4 className="font-display text-3xl md:text-4xl font-bold text-[#1C1714] pb-3 border-b border-[#CBBCA5]">
                 Kết quả chiến dịch
               </h4>
-              <ul className="mt-5 space-y-4">
+              <ul className="mt-5 space-y-3">
                 {campaign.outcomes.results.map((item, i) => (
-                  <li key={i} className="flex items-start gap-3.5">
-                    <span className="font-mono tabular-nums text-2xl font-bold text-[#9E2A1C] mt-0.5 shrink-0">
-                      0{i + 1}
-                    </span>
-                    <p className="text-2xl md:text-[1.55rem] text-[#1C1714] leading-snug font-medium">
-                      {item}
-                    </p>
+                  <li
+                    key={i}
+                    onClick={() =>
+                      onOpenSpotlight?.({
+                        theme: 'light',
+                        index: i,
+                        items: campaign.outcomes.results.map((r, rIdx) => ({
+                          id: `${campaign.id}-res-${rIdx}`,
+                          eyebrow: `${campaign.title} · Kết quả 0${rIdx + 1}`,
+                          badge: `0${rIdx + 1}`,
+                          title: 'Kết quả chiến dịch',
+                          body: r,
+                        })),
+                      })
+                    }
+                    className="group flex items-start justify-between gap-3.5 p-2 -mx-2 hover:bg-[#E4DAC7] transition-colors cursor-zoom-in"
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <span className="font-mono tabular-nums text-2xl font-bold text-[#9E2A1C] mt-0.5 shrink-0">
+                        0{i + 1}
+                      </span>
+                      <p className="text-2xl md:text-[1.55rem] text-[#1C1714] leading-snug font-medium">
+                        {item}
+                      </p>
+                    </div>
+                    <ZoomCornerIcon />
                   </li>
                 ))}
               </ul>
@@ -378,15 +508,35 @@ export function CampaignChronicle({
               <h4 className="font-display text-3xl md:text-4xl font-bold text-[#1C1714] pb-3 border-b border-[#CBBCA5]">
                 Ý nghĩa lịch sử
               </h4>
-              <ul className="mt-5 space-y-4">
+              <ul className="mt-5 space-y-3">
                 {campaign.outcomes.significance.map((item, i) => (
-                  <li key={i} className="flex items-start gap-3.5">
-                    <span className="font-mono tabular-nums text-2xl font-bold text-[#8C5B19] mt-0.5 shrink-0">
-                      0{i + 1}
-                    </span>
-                    <p className="text-2xl md:text-[1.55rem] text-[#1C1714] leading-snug font-medium">
-                      {item}
-                    </p>
+                  <li
+                    key={i}
+                    onClick={() =>
+                      onOpenSpotlight?.({
+                        theme: 'light',
+                        index: i,
+                        items: campaign.outcomes.significance.map((s, sIdx) => ({
+                          id: `${campaign.id}-sig-${sIdx}`,
+                          eyebrow: `${campaign.title} · Ý nghĩa 0${sIdx + 1}`,
+                          badge: `0${sIdx + 1}`,
+                          title: 'Ý nghĩa lịch sử',
+                          body: s,
+                          accent: 'gold',
+                        })),
+                      })
+                    }
+                    className="group flex items-start justify-between gap-3.5 p-2 -mx-2 hover:bg-[#E4DAC7] transition-colors cursor-zoom-in"
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <span className="font-mono tabular-nums text-2xl font-bold text-[#8C5B19] mt-0.5 shrink-0">
+                        0{i + 1}
+                      </span>
+                      <p className="text-2xl md:text-[1.55rem] text-[#1C1714] leading-snug font-medium">
+                        {item}
+                      </p>
+                    </div>
+                    <ZoomCornerIcon />
                   </li>
                 ))}
               </ul>

@@ -485,7 +485,7 @@ export interface QuizQuestion {
   options: string[];
   correctIndex: number;
   explanation: string;
-  memoryTip: string;
+  funFact: string;
 }
 
 export const XIEM_QUIZ_QUESTIONS: QuizQuestion[] = [
@@ -503,7 +503,7 @@ export const XIEM_QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 1,
     explanation:
       'Sau khi thất trận ở Gia Định, Nguyễn Ánh sang cầu cứu vua Xiêm Rama I. Giữa năm 1784, 5 vạn quân Xiêm tràn vào cướp phá Nam Bộ.',
-    memoryTip: 'Nhớ nhanh: Phương Nam (1784) = Nguyễn Ánh rước Xiêm · Phương Bắc (1788) = Lê Chiêu Thống rước Thanh!',
+    funFact: 'Phương Nam (1784): Nguyễn Ánh rước Xiêm · Phương Bắc (1788): Lê Chiêu Thống rước Thanh.',
   },
   {
     id: 'xiem-q2',
@@ -519,7 +519,7 @@ export const XIEM_QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 1,
     explanation:
       'Quân Tây Sơn nhử hạm đội Xiêm vào khúc sông dài 7 km đúng lúc thủy triều rút xiết rạng sáng 20/1/1785, kết hợp pháo từ cù lao Thới Sơn khóa chặt hai đầu.',
-    memoryTip: 'Bí kíp 3 chữ: Triều RÚT + Cù lao CHẮN + Thuyền HỎA CÔNG!',
+    funFact: 'Khúc sông từ Rạch Gầm đến Xoài Mút rộng hơn 1 km nhưng cù lao Thới Sơn chia dòng thành hai nhánh hẹp, tạo tử địa tự nhiên.',
   },
   {
     id: 'xiem-q3',
@@ -535,7 +535,7 @@ export const XIEM_QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 2,
     explanation:
       'Chỉ trong một đêm (19–20/1/1785), nghĩa quân Tây Sơn đã đánh tan 5 vạn quân Xiêm, đốt cháy và đánh đắm 300 chiến thuyền, giữ trọn bờ cõi Nam Bộ.',
-    memoryTip: 'Con số vàng phương Nam: 1 đêm quét sạch 5 vạn quân & 300 chiến thuyền!',
+    funFact: 'Sử nhà Nguyễn và biên niên sử Xiêm đều thừa nhận quân Xiêm sau trận này sợ quân Tây Sơn như sợ cọp.',
   },
 ];
 
@@ -554,7 +554,7 @@ export const THANH_QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 1,
     explanation:
       'Ngô Thì Nhậm hiến kế cho Ngô Văn Sở rút gọn về Tam Điệp – Biện Sơn để bảo toàn chủ lực và làm Tôn Sĩ Nghị chủ quan ăn Tết sớm.',
-    memoryTip: 'Nhớ cặp bài trùng: Ngô Thì Nhậm (hiến kế) + Ngô Văn Sở (giữ phòng tuyến Tam Điệp)!',
+    funFact: 'Chính Ngô Thì Nhậm sau này cũng phụ trách ngoại giao giúp nhà Thanh phải công nhận triều Tây Sơn.',
   },
   {
     id: 'thanh-q2',
@@ -570,7 +570,7 @@ export const THANH_QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 1,
     explanation:
       'Cách tổ chức “3 người 1 cáng” đi suốt ngày đêm giúp đại quân vừa hành quân thần tốc 40–50 km/ngày vừa luân phiên ăn ngủ trên đường.',
-    memoryTip: 'Công thức siêu tốc: 3 người 1 võng = Đi không ngừng nghỉ vẫn đủ sức đánh trận!',
+    funFact: 'Nhờ đội hình này, Quang Trung chỉ mất hơn 1 tháng để đưa 10 vạn quân từ Huế vượt ngàn dặm ra Tam Điệp.',
   },
   {
     id: 'thanh-q3',
@@ -586,7 +586,7 @@ export const THANH_QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 1,
     explanation:
       '20 chiến sĩ khiêng một tấm mộc ghép 3 tấm ván quấn rơm ướt che đạn đại bác, mở đường cho hỏa hổ và 100 thớt voi chiến xông thẳng phá lũy.',
-    memoryTip: 'Combo bất bại Ngọc Hồi: Mộc rơm ướt + Hỏa hổ + 100 Voi chiến!',
+    funFact: 'Khi áp sát hàng rào, đội cảm tử buông mộc gỗ, tung ống phun lửa hỏa hổ và rút đoản đao giáp lá cà khiến quân Thanh tan vỡ.',
   },
   {
     id: 'thanh-q4',
@@ -602,7 +602,7 @@ export const THANH_QUIZ_QUESTIONS: QuizQuestion[] = [
     correctIndex: 2,
     explanation:
       'Chỉ trong 5 ngày Tết Kỷ Dậu, quân Tây Sơn hạ liên tiếp Hà Hồi, Ngọc Hồi, Đống Đa và tiến vào Thăng Long trưa Mùng 5 Tết — sớm hơn dự kiến 2 ngày.',
-    memoryTip: 'Hẹn Mùng 7, thắng ngay Mùng 5 — nhanh hơn deadline tận 2 ngày!',
+    funFact: 'Trên đường tiến vào Thăng Long trưa Mùng 5, chiến bào đỏ của vua Quang Trung đã sạm đen vì khói thuốc súng.',
   },
 ];
 
@@ -611,62 +611,225 @@ export const QUIZ_QUESTIONS: QuizQuestion[] = [
   ...THANH_QUIZ_QUESTIONS,
 ];
 
-export interface CuteMemoryTip {
-  mascot: 'general' | 'boat' | 'elephant' | 'blossom';
-  badge: string;
-  rhyme: string;
+export interface BattleHotspot {
+  id: string;
+  label: string;
+  tag: string;
+  phaseHint: number;
+  x: number;
+  y: number;
+  title: string;
+  detail: string;
+  surpriseFact: string;
 }
 
-export const CUTE_MEMORY_TIPS: Record<string, CuteMemoryTip> = {
-  xiemCauses: {
-    mascot: 'boat',
-    badge: 'Mẹo nhớ siêu tốc · Chống Xiêm',
-    rhyme: '1784: Nguyễn Ánh cầu viện → 5 vạn quân Xiêm & 300 thuyền tràn vào Gia Định!',
+export const RACH_GAM_HOTSPOTS: BattleHotspot[] = [
+  {
+    id: 'tra-tan',
+    label: 'Trà Tân',
+    tag: 'Đại bản doanh Xiêm',
+    phaseHint: 1,
+    x: 72,
+    y: 154,
+    title: 'Đồn Trà Tân — 300 chiến thuyền Xiêm xuất kích',
+    detail:
+      'Tướng Xiêm Chiêu Tăng đóng đại quân tại Trà Tân. Bị thuyền nhẹ Tây Sơn khiêu chiến rồi giả thua bỏ chạy, quân Xiêm trúng kế dốc toàn bộ hạm đội đuổi theo.',
+    surpriseFact: 'Chính sự kiêu ngạo sau khi chiếm nửa vùng Gia Định khiến tướng Xiêm không hề cho thám báo dò hai bên bờ lau sậy.',
   },
-  xiemLeader: {
-    mascot: 'general',
-    badge: 'Mẹo nhớ vị trí · Sông Tiền',
-    rhyme: 'Khúc sông 7 km + Cù lao Thới Sơn ở giữa = Cái bẫy chữ Y khóa chặt hạm đội Xiêm!',
+  {
+    id: 'rach-gam-pin',
+    label: 'Rạch Gầm',
+    tag: 'Gọng kìm chặn đầu',
+    phaseHint: 2,
+    x: 217,
+    y: 112,
+    title: 'Vàm Rạch Gầm — Mũi khóa đầu hạm đội địch',
+    detail:
+      'Thủy quân Tây Sơn giấu sẵn hàng trăm thuyền nhẹ trong con rạch rậm rạp. Khi thuyền Xiêm vừa lọt vào, quân ta lao ra bịt kín đường tiến về Mỹ Tho.',
+    surpriseFact: 'Thuyền Tây Sơn nhỏ gọn, cơ động cao nên dễ dàng luồn lách giữa lúc chiến thuyền to nặng của Xiêm xoay trở khó khăn.',
   },
-  xiemTimeline: {
-    mascot: 'boat',
-    badge: 'Công thức 4 bước nhớ bài',
-    rhyme: 'Xiêm vào (7/1784) → Ta rút Mỹ Tho → Bố trí bẫy → Hỏa công 1 đêm (20/1/1785)!',
+  {
+    id: 'thoi-son',
+    label: 'Cù lao Thới Sơn',
+    tag: 'Pháo đài ngầm',
+    phaseHint: 2,
+    x: 330,
+    y: 184,
+    title: 'Cù lao Thới Sơn — Pháo binh giấu trong rặng cây',
+    detail:
+      'Nguyễn Huệ cho đặt đại bác ngụy trang kín đáo trên cù lao giữa sông, bắn thẳng vào sườn đoàn thuyền Xiêm từ cự ly gần khi thủy triều rút xiết.',
+    surpriseFact: 'Cù lao chia sông Tiền thành hai luồng hẹp, biến cả khúc sông 7 km thành một hành lang hỏa lực không lối thoát.',
   },
-  rachGam: {
-    mascot: 'boat',
-    badge: '3 từ khóa Rạch Gầm – Xoài Mút',
-    rhyme: 'Giả thua NHỬ ĐỊCH · Đợi THỦY TRIỀU RÚT · Phóng HỎA CÔNG trong 1 đêm!',
+  {
+    id: 'xoai-mut-pin',
+    label: 'Xoài Mút',
+    tag: 'Gọng kìm khóa đuôi',
+    phaseHint: 2,
+    x: 446,
+    y: 108,
+    title: 'Vàm Xoài Mút — Chặt đứt đường rút lui',
+    detail:
+      'Cùng lúc với mũi Rạch Gầm, thủy binh từ Xoài Mút đánh úp khóa chặt đầu kia khúc sông, không cho bất kỳ chiến thuyền Xiêm nào thoát ra biển.',
+    surpriseFact: 'Phối hợp hai gọng kìm cách nhau 7 km trong đêm tối đòi hỏi hiệu lệnh pháo và trống trận chính xác từng khắc.',
   },
-  xiemOutcomes: {
-    mascot: 'general',
-    badge: 'Con số biết nói · 1785',
-    rhyme: '5 vạn đi → 4 vạn bị diệt · 300 chiến thuyền chìm sạch · Nam Bộ bình yên!',
+  {
+    id: 'hoa-cong-center',
+    label: 'Điểm Hỏa Công',
+    tag: 'Cú đánh kết liễu',
+    phaseHint: 3,
+    x: 330,
+    y: 148,
+    title: 'Biển lửa sông Tiền — Thiêu rụi 300 chiến thuyền',
+    detail:
+      'Thuyền hỏa công chất đầy củi khô, nhựa thông lao thẳng vào đám thuyền Xiêm đang ùn ứ theo nước triều rút, biến mặt sông thành biển lửa.',
+    surpriseFact: 'Hơn 4 vạn quân Xiêm tan rã chỉ trong 1 đêm; Chiêu Tăng và Nguyễn Ánh phải bỏ thuyền chạy bộ xuyên rừng về Xiêm.',
   },
-  thanhCauses: {
-    mascot: 'general',
-    badge: 'Mẹo nhớ mốc 1788',
-    rhyme: 'Lê Chiêu Thống rước 29 vạn quân Thanh → Nguyễn Huệ lên ngôi Quang Trung (22/12/1788)!',
+];
+
+export const NGOC_HOI_HOTSPOTS: BattleHotspot[] = [
+  {
+    id: 'tam-diep',
+    label: 'Tam Điệp',
+    tag: 'Bàn đạp xuất quân',
+    phaseHint: 1,
+    x: 303,
+    y: 308,
+    title: 'Tam Điệp – Biện Sơn — Nơi hội tụ 10 vạn tinh binh',
+    detail:
+      'Từ đây đêm 30 Tết, Quang Trung chia đại quân làm 5 mũi thần tốc tiến thẳng ra Thăng Long theo thế gọng kìm bất ngờ.',
+    surpriseFact: 'Nhờ kế rút lui chiến lược của Ngô Thì Nhậm, quân Tây Sơn giữ trọn lực lượng trong khi Tôn Sĩ Nghị mải ăn Tết.',
   },
-  quangTrung: {
-    mascot: 'general',
-    badge: 'Bí kíp “3 người 1 cáng”',
-    rhyme: '2 người khiêng, 1 người ngủ luân phiên → Hành quân thần tốc 1.000 km vẫn khỏe re!',
+  {
+    id: 'ha-hoi',
+    label: 'Đồn Hà Hồi',
+    tag: 'Bức hàng không tốn tên',
+    phaseHint: 1,
+    x: 330,
+    y: 240,
+    title: 'Đồn Hà Hồi — Tiếng loa vạn quân trong đêm Mùng 3',
+    detail:
+      'Quân Tây Sơn bí mật bao vây tứ phía lúc nửa đêm, chia toán thay nhau hô vang “đầu hàng thì tha chết”, khiến quân Thanh tưởng có hàng chục vạn quân áp sát.',
+    surpriseFact: 'Toàn bộ đồn Hà Hồi mở cửa đầu hàng không mất một mũi tên; ta thu sạch lương thực và vũ khí.',
   },
-  thanhTimeline: {
-    mascot: 'elephant',
-    badge: 'Lịch trình 5 ngày Tết Kỷ Dậu',
-    rhyme: 'Đêm 30 vượt Gián Khẩu → Mùng 3 hạ Hà Hồi → Mùng 5 đại thắng Ngọc Hồi – Đống Đa!',
+  {
+    id: 'ngoc-hoi-pin',
+    label: 'Đồn Ngọc Hồi',
+    tag: 'Lũy thép cửa ngõ',
+    phaseHint: 2,
+    x: 355,
+    y: 168,
+    title: 'Đồn Ngọc Hồi — Mộc rơm tẩm nước & 100 Voi chiến',
+    detail:
+      'Sáng Mùng 5, 20 chiến sĩ khiêng một tấm mộc ván quấn rơm ướt che đạn đại bác, cùng hơn 100 voi chiến và ống phun lửa hỏa hổ san phẳng phòng tuyến mạnh nhất.',
+    surpriseFact: 'Quân Thanh bắn đại bác liên hồi nhưng đạn găm vào rơm ướt đều tắt ngấm, mở đường cho quân ta áp sát phá thành.',
   },
-  ngocHoi: {
-    mascot: 'elephant',
-    badge: 'Combo phá lũy 1789',
-    rhyme: 'Mộc RƠM ƯỚT (che đạn) + 100 VOI CHIẾN (đạp lũy) + HỎA HỔ (phun lửa)!',
+  {
+    id: 'dong-da-pin',
+    label: 'Đồn Đống Đa',
+    tag: 'Mũi đánh úp bất ngờ',
+    phaseHint: 3,
+    x: 250,
+    y: 96,
+    title: 'Khương Thượng – Đống Đa — Mũi kỵ tượng của Đô đốc Long',
+    detail:
+      'Rạng sáng Mùng 5 Tết, Đô đốc Long bất ngờ đánh thẳng vào sườn Tây kinh thành, đốt cháy doanh trại khiến tướng Sầm Nghi Đống thắt cổ tự vẫn.',
+    surpriseFact: 'Mũi vu hồi Đống Đa cắt đứt thế ỷ dốc của quân Thanh, mở toang cửa Tây cho đại quân tiến vào Thăng Long.',
   },
-  compare: {
-    mascot: 'blossom',
-    badge: 'Chốt hạ 1 câu nhớ cả 2 trận',
-    rhyme: '1785 đánh THỦY ở phương Nam (1 đêm) · 1789 đánh BỘ thần tốc ở phương Bắc (5 ngày Tết)!',
+  {
+    id: 'cau-phao',
+    label: 'Cầu phao Sông Hồng',
+    tag: 'Đường rút sụp đổ',
+    phaseHint: 3,
+    x: 472,
+    y: 54,
+    title: 'Thăng Long & Cầu phao Sông Hồng — Cuộc tháo chạy kinh hoàng',
+    detail:
+      'Nghe tin Ngọc Hồi và Đống Đa thất thủ, Tôn Sĩ Nghị không kịp đóng yên ngựa, bỏ lại ấn tín vượt cầu phao chạy về Bắc; cầu đứt khiến hàng vạn quân Thanh rơi xuống sông.',
+    surpriseFact: 'Trưa Mùng 5 Tết Kỷ Dậu, vua Quang Trung trong chiếc áo bào sạm khói súng tiến vào Thăng Long — sớm hơn lời hẹn 2 ngày.',
+  },
+];
+
+export interface CommanderChallengeOption {
+  id: string;
+  label: string;
+  isOptimal: boolean;
+  verdictTitle: string;
+  outcome: string;
+  mapActionPhase: number;
+}
+
+export interface CommanderChallenge {
+  prompt: string;
+  situation: string;
+  options: CommanderChallengeOption[];
+}
+
+export const COMMANDER_CHALLENGES: Record<'rach-gam' | 'ngoc-hoi', CommanderChallenge> = {
+  'rach-gam': {
+    prompt: 'Bạn đang cầm quyền Tổng chỉ huy tại sông Tiền. 300 chiến thuyền Xiêm hùng hổ kéo tới!',
+    situation: 'Địch đông gấp 2,5 lần và thuyền rất lớn. Bạn chọn mệnh lệnh nào?',
+    options: [
+      {
+        id: 'rg-a',
+        label: 'Dàn thuyền đánh giáp lá cà trực diện giữa ban ngày',
+        isOptimal: false,
+        verdictTitle: 'Nguy hiểm! Mất lợi thế trước chiến thuyền lớn',
+        outcome:
+          'Thuyền Xiêm to cao và đông gấp 2,5 lần. Đánh trực diện giữa sông rộng sẽ khiến quân ta chịu hỏa lực áp đảo.',
+        mapActionPhase: 1,
+      },
+      {
+        id: 'rg-b',
+        label: 'Giả thua nhử vào khúc sông 7 km, đợi triều rút khóa 2 đầu & phóng hỏa công!',
+        isOptimal: true,
+        verdictTitle: 'Tuyệt đỉnh mưu lược! Toàn thắng chỉ trong 1 đêm!',
+        outcome:
+          'Chính xác tuyệt đối! Khi nước triều rút xiết rạng sáng 20/1, thuyền Xiêm mất lái đâm vào nhau. Pháo cù lao Thới Sơn và thuyền lửa Tây Sơn thiêu rụi 300 chiến thuyền!',
+        mapActionPhase: 3,
+      },
+      {
+        id: 'rg-c',
+        label: 'Rút hẳn lên núi cố thủ chờ hết mùa khô mới đánh',
+        isOptimal: false,
+        verdictTitle: 'Bỏ ngỏ Gia Định! Giặc sẽ cướp phá khắp Nam Bộ',
+        outcome:
+          'Nếu rút lên núi, thủy quân Xiêm sẽ tự do kiểm soát toàn bộ sông Cửu Long và uy hiếp hậu phương.',
+        mapActionPhase: 1,
+      },
+    ],
+  },
+  'ngoc-hoi': {
+    prompt: 'Đồn Ngọc Hồi dựng rào chông dày đặc, đại bác bắn ra như mưa chặn đường vào Thăng Long!',
+    situation: 'Làm sao đưa quân cảm tử vượt qua hỏa lực đại bác lúc mờ sáng Mùng 5?',
+    options: [
+      {
+        id: 'nh-a',
+        label: 'Dừng lại bao vây, chờ qua Rằm tháng Giêng địch mệt mới đánh',
+        isOptimal: false,
+        verdictTitle: 'Mất yếu tố bất ngờ! Viện binh Thanh sẽ kịp kéo tới',
+        outcome:
+          'Càng kéo dài, Tôn Sĩ Nghị càng kịp tập hợp 29 vạn quân từ các đồn xung quanh về phản công.',
+        mapActionPhase: 1,
+      },
+      {
+        id: 'nh-b',
+        label: 'Ghép ván quấn rơm tẩm nước che đạn, kết hợp hỏa hổ & 100 voi chiến xung phong!',
+        isOptimal: true,
+        verdictTitle: 'Thần tốc phá lũy! Giải phóng Thăng Long ngay trưa Mùng 5!',
+        outcome:
+          'Chính xác! Lá chắn rơm ướt dập tắt đạn lửa, tạo bức tường di động cho hỏa hổ và tượng binh đạp đổ đồn Ngọc Hồi, khiến cầu phao sông Hồng vỡ trận!',
+        mapActionPhase: 3,
+      },
+      {
+        id: 'nh-c',
+        label: 'Cho bộ binh tay không xông thẳng dưới làn đạn đại bác',
+        isOptimal: false,
+        verdictTitle: 'Tổn thất nặng nề trước hỏa lực tầm xa!',
+        outcome:
+          'Nếu không có lá chắn di động che đạn, quân xung kích rất khó vượt qua bãi chông sắt và hỏa lực dày đặc.',
+        mapActionPhase: 2,
+      },
+    ],
   },
 };
 

@@ -5,10 +5,12 @@ import {
   CheckCircle2,
   ChevronRight,
   HelpCircle,
+  Maximize2,
   RotateCcw,
+  X,
   XCircle,
 } from 'lucide-react';
-import type { CuteMemoryTip, QuizQuestion } from '../data/historicalData';
+import type { QuizQuestion } from '../data/historicalData';
 import { EPIC_EASE } from './SlideMotion';
 import { epicAudio } from '../utils/epicAudio';
 
@@ -212,46 +214,6 @@ export function CuteMascotSVG({
   );
 }
 
-export function CuteMemoryNote({
-  tip,
-  theme = 'light',
-}: {
-  tip: CuteMemoryTip;
-  theme?: 'light' | 'dark';
-}) {
-  const isDark = theme === 'dark';
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 12 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45, delay: 0.25, ease: EPIC_EASE }}
-      className={`mt-4 p-4 sm:p-5 border-2 flex flex-col sm:flex-row items-start sm:items-center gap-4 ${
-        isDark
-          ? 'bg-[#1E1713] border-[#D4A34B]/50 text-[#FAF6EE]'
-          : 'bg-[#FFF9ED] border-[#C99B42] text-[#1C1714]'
-      }`}
-    >
-      <CuteMascotSVG type={tip.mascot} size={68} mood="happy" />
-      <div className="min-w-0 flex-1">
-        <p
-          className={`text-base sm:text-lg font-bold uppercase tracking-wide ${
-            isDark ? 'text-[#F3D8A4]' : 'text-[#9E2A1C]'
-          }`}
-        >
-          ★ {tip.badge}
-        </p>
-        <p
-          className={`mt-1 text-xl sm:text-2xl font-bold leading-snug ${
-            isDark ? 'text-[#FAF6EE]' : 'text-[#1C1714]'
-          }`}
-        >
-          {tip.rhyme}
-        </p>
-      </div>
-    </motion.div>
-  );
-}
-
 interface CampaignQuizPanelProps {
   title: string;
   subtitle: string;
@@ -277,6 +239,7 @@ export function CampaignQuizPanel({
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [answeredCorrectly, setAnsweredCorrectly] = useState<Record<string, boolean>>({});
   const [score, setScore] = useState(0);
+  const [isZoomed, setIsZoomed] = useState(false);
 
   const isDark = theme === 'dark';
   const currentQ = questions[quizIdx];
@@ -361,6 +324,23 @@ export function CampaignQuizPanel({
 
           <button
             type="button"
+            onClick={() => {
+              epicAudio.enableIfNotMuted();
+              epicAudio.playFlipCard();
+              setIsZoomed(true);
+            }}
+            className={`inline-flex items-center gap-2 px-5 py-3 text-lg sm:text-xl font-bold border-2 transition-colors whitespace-nowrap ${
+              isDark
+                ? 'bg-[#D4A34B] hover:bg-[#E4B864] text-[#120F0D] border-[#D4A34B]'
+                : 'bg-[#9E2A1C] hover:bg-[#B43323] text-[#FAF6EE] border-[#9E2A1C]'
+            }`}
+          >
+            <Maximize2 className="w-5 h-5" />
+            <span>Phóng to câu hỏi</span>
+          </button>
+
+          <button
+            type="button"
             onClick={handleReset}
             className={`inline-flex items-center gap-2 px-5 py-3 text-lg sm:text-xl font-bold border-2 transition-colors whitespace-nowrap ${
               isDark
@@ -433,15 +413,28 @@ export function CampaignQuizPanel({
                 transition={{ duration: 0.25 }}
                 className="mt-5"
               >
-                <h3
-                  className={`font-display text-3xl sm:text-4xl font-bold leading-snug ${
-                    isDark ? 'text-white' : 'text-[#1C1714]'
-                  }`}
+                <button
+                  type="button"
+                  onClick={() => {
+                    epicAudio.enableIfNotMuted();
+                    epicAudio.playFlipCard();
+                    setIsZoomed(true);
+                  }}
+                  className="text-left w-full group cursor-zoom-in"
+                  title="Bấm để phóng to câu hỏi lên toàn màn hình"
                 >
-                  {currentQ.question}
-                </h3>
+                  <h3
+                    className={`font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-bold leading-snug transition-colors ${
+                      isDark
+                        ? 'text-white group-hover:text-[#F3D8A4]'
+                        : 'text-[#1C1714] group-hover:text-[#9E2A1C]'
+                    }`}
+                  >
+                    {currentQ.question}
+                  </h3>
+                </button>
 
-                <div className="mt-6 grid grid-cols-1 gap-3.5">
+                <div className="mt-6 grid grid-cols-1 gap-4">
                   {currentQ.options.map((option, optIdx) => {
                     const isPicked = selectedAnswer === optIdx;
                     const isCorrect = optIdx === currentQ.correctIndex;
@@ -475,17 +468,17 @@ export function CampaignQuizPanel({
                         whileTap={showResult ? undefined : { scale: 0.99 }}
                         onClick={() => handleChoice(optIdx)}
                         disabled={showResult}
-                        className={`w-full text-left px-5 py-4 border-2 transition-colors flex items-center justify-between gap-4 ${styleClass}`}
+                        className={`w-full text-left px-6 py-4 sm:py-5 border-2 transition-colors flex items-center justify-between gap-4 ${styleClass}`}
                       >
                         <div className="flex items-start gap-4">
                           <span
-                            className={`font-mono text-xl sm:text-2xl font-bold mt-0.5 shrink-0 ${
+                            className={`font-mono text-2xl sm:text-3xl font-bold mt-0.5 shrink-0 ${
                               isDark ? 'text-[#D4A34B]' : 'text-[#9E2A1C]'
                             }`}
                           >
                             {letter}.
                           </span>
-                          <span className="text-2xl sm:text-[1.65rem] font-semibold leading-snug">
+                          <span className="text-2xl sm:text-[1.85rem] font-semibold leading-snug">
                             {option}
                           </span>
                         </div>
@@ -517,7 +510,7 @@ export function CampaignQuizPanel({
             }`}
           >
             <p
-              className={`text-xl sm:text-2xl leading-relaxed ${
+              className={`text-xl sm:text-2xl lg:text-[1.6rem] leading-relaxed ${
                 showResult
                   ? isDark
                     ? 'text-[#F3D8A4]'
@@ -536,7 +529,7 @@ export function CampaignQuizPanel({
               <button
                 type="button"
                 onClick={handleNext}
-                className="inline-flex items-center gap-2 px-5 py-3 text-xl font-bold bg-[#9E2A1C] hover:bg-[#B43323] text-[#FAF6EE] transition-colors whitespace-nowrap"
+                className="inline-flex items-center gap-2 px-6 py-3.5 text-xl sm:text-2xl font-bold bg-[#9E2A1C] hover:bg-[#B43323] text-[#FAF6EE] transition-colors whitespace-nowrap"
               >
                 <span>
                   {quizIdx === questions.length - 1 ? 'Xem lại câu 1' : 'Câu tiếp theo'}
@@ -548,7 +541,7 @@ export function CampaignQuizPanel({
                 <button
                   type="button"
                   onClick={onFinishAction}
-                  className={`inline-flex items-center gap-2 px-5 py-3 text-xl font-bold border-2 transition-colors whitespace-nowrap ${
+                  className={`inline-flex items-center gap-2 px-6 py-3.5 text-xl sm:text-2xl font-bold border-2 transition-colors whitespace-nowrap ${
                     isDark
                       ? 'bg-[#D4A34B] hover:bg-[#E2B765] text-[#120F0D] border-[#D4A34B]'
                       : 'bg-[#1C1714] hover:bg-[#9E2A1C] text-[#FAF6EE] border-[#1C1714]'
@@ -590,8 +583,8 @@ export function CampaignQuizPanel({
               }`}
             >
               {!showResult
-                ? 'Chọn đúng để nghe tiếng kèn thắng trận và mở khóa bí kíp nhớ bài siêu nhanh!'
-                : currentQ.memoryTip}
+                ? 'Chọn đúng để nghe tiếng kèn thắng trận và mở khóa chi tiết lịch sử thú vị!'
+                : currentQ.funFact}
             </p>
           </div>
 
@@ -629,6 +622,136 @@ export function CampaignQuizPanel({
           </div>
         </div>
       </div>
+
+      {/* Giant Classroom Quiz Spotlight Modal */}
+      <AnimatePresence>
+        {isZoomed && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setIsZoomed(false)}
+            className="fixed inset-0 z-[75] flex items-center justify-center p-[18px] sm:p-[28px] bg-[#090706]/90 backdrop-blur-md"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Phóng to câu hỏi ôn tập"
+          >
+            <motion.div
+              initial={{ scale: 0.88, opacity: 0, y: 20 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.92, opacity: 0, y: 12 }}
+              transition={{ duration: 0.3, ease: EPIC_EASE }}
+              onClick={(e) => e.stopPropagation()}
+              className={`w-full max-w-[1380px] max-h-[92vh] overflow-y-auto border-2 p-[26px] sm:p-[42px] flex flex-col justify-between gap-[24px] ${
+                isDark
+                  ? 'bg-[#17120F] border-[#D4A34B] text-[#FAF6EE]'
+                  : 'bg-[#FAF5EB] border-[#9E2A1C] text-[#1C1714]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-[16px] pb-[16px] border-b border-[#3B3026]/40">
+                <span
+                  className={`font-mono font-bold text-[clamp(1.1rem,1.9vw,1.6rem)] ${
+                    isDark ? 'text-[#D4A34B]' : 'text-[#9E2A1C]'
+                  }`}
+                >
+                  Câu {quizIdx + 1}/{questions.length} · {currentQ.eraTag} · Điểm: {score}/{questions.length}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setIsZoomed(false)}
+                  className={`inline-flex items-center gap-[8px] px-[18px] py-[10px] text-[16px] font-bold border transition-colors shrink-0 ${
+                    isDark
+                      ? 'bg-[#261E18] hover:bg-[#9E2A1C] text-[#FAF6EE] border-[#4A3D31]'
+                      : 'bg-[#EFE8DA] hover:bg-[#9E2A1C] text-[#1C1714] hover:text-[#FAF6EE] border-[#CBBCA5]'
+                  }`}
+                >
+                  <X className="w-[18px] h-[18px]" />
+                  <span>Thu nhỏ</span>
+                </button>
+              </div>
+
+              <h3 className="font-display font-bold leading-[1.18] text-[clamp(1.9rem,4vw,3.6rem)]">
+                {currentQ.question}
+              </h3>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-[16px]">
+                {currentQ.options.map((option, optIdx) => {
+                  const isPicked = selectedAnswer === optIdx;
+                  const isCorrect = optIdx === currentQ.correctIndex;
+                  const letter = String.fromCharCode(65 + optIdx);
+
+                  let modalOptClass = isDark
+                    ? 'bg-[#221A15] border-[#4A3D31] text-white hover:border-[#D4A34B]'
+                    : 'bg-[#EFE8DA] border-[#CBBCA5] text-[#1C1714] hover:border-[#9E2A1C]';
+                  if (showResult) {
+                    if (isCorrect) {
+                      modalOptClass = isDark
+                        ? 'bg-[#1B3B28] border-[#52B77C] text-white'
+                        : 'bg-[#DFF2E5] border-[#2E8555] text-[#123120]';
+                    } else if (isPicked) {
+                      modalOptClass = isDark
+                        ? 'bg-[#521A15] border-[#DC4C3E] text-[#FAF6EE]'
+                        : 'bg-[#FBE2DF] border-[#C9483B] text-[#5B1610]';
+                    } else {
+                      modalOptClass = 'opacity-50 border-[#3B3026]/40';
+                    }
+                  }
+
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      disabled={showResult}
+                      onClick={() => handleChoice(optIdx)}
+                      className={`text-left p-[20px] sm:p-[26px] border-2 transition-colors flex items-start gap-[14px] ${modalOptClass}`}
+                    >
+                      <span
+                        className={`font-mono font-bold text-[clamp(1.4rem,2.6vw,2.2rem)] shrink-0 ${
+                          isDark ? 'text-[#D4A34B]' : 'text-[#9E2A1C]'
+                        }`}
+                      >
+                        {letter}.
+                      </span>
+                      <span className="font-semibold leading-[1.28] text-[clamp(1.35rem,2.4vw,2.15rem)]">
+                        {option}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-[16px] pt-[16px] border-t border-[#3B3026]/40">
+                <p
+                  className={`font-medium leading-[1.32] text-[clamp(1.2rem,2vw,1.8rem)] max-w-[900px] ${
+                    showResult
+                      ? isDark
+                        ? 'text-[#F3D8A4]'
+                        : 'text-[#7C2217]'
+                      : isDark
+                        ? 'text-[#CBBCA5]'
+                        : 'text-[#5E5243]'
+                  }`}
+                >
+                  {showResult
+                    ? `${currentQ.explanation} — ${currentQ.funFact}`
+                    : 'Chạm trực tiếp vào đáp án A, B, C hoặc D!'}
+                </p>
+
+                <button
+                  type="button"
+                  onClick={handleNext}
+                  className="inline-flex items-center gap-[8px] px-[26px] py-[14px] text-[19px] font-bold bg-[#9E2A1C] hover:bg-[#B43323] text-[#FAF6EE] transition-colors whitespace-nowrap shrink-0"
+                >
+                  <span>
+                    {quizIdx === questions.length - 1 ? 'Quay lại câu 1' : 'Câu tiếp theo'}
+                  </span>
+                  <ChevronRight className="w-[22px] h-[22px]" />
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

@@ -3,15 +3,17 @@ import { Maximize2 } from 'lucide-react';
 import {
   ARTWORK_PLATES,
   COMPARISON_ROWS,
-  CUTE_MEMORY_TIPS,
   type ArtworkPlate,
 } from '../data/historicalData';
 import { ResilientImage } from './ResilientImage';
 import { CurtainReveal, EPIC_EASE, MaskedHeadline } from './SlideMotion';
-import { CuteMemoryNote } from './CuteMemoryStickers';
+import { EpicMotionFilm } from './EpicMotionFilm';
+import { ZoomCornerIcon, type SpotlightSession } from './SpotlightFocus';
 
 interface ComparisonAndGalleryProps {
   onInspectArtwork: (plate: ArtworkPlate) => void;
+  onOpenFilm?: (startSceneIdx: number) => void;
+  onOpenSpotlight?: (session: SpotlightSession) => void;
 }
 
 const GALLERY_PLATES: ArtworkPlate[] = [
@@ -23,6 +25,8 @@ const GALLERY_PLATES: ArtworkPlate[] = [
 
 export function ComparisonAndGallery({
   onInspectArtwork,
+  onOpenFilm,
+  onOpenSpotlight,
 }: ComparisonAndGalleryProps) {
   return (
     <section
@@ -80,10 +84,32 @@ export function ComparisonAndGallery({
                     delay: idx * 0.08,
                     ease: EPIC_EASE,
                   }}
-                  className="hover:bg-[#E7DEC9] transition-colors duration-150"
+                  onClick={() =>
+                    onOpenSpotlight?.({
+                      theme: 'light',
+                      index: idx,
+                      items: COMPARISON_ROWS.map((r) => ({
+                        id: `cmp-${r.criterion}`,
+                        eyebrow: 'Đối chiếu lịch sử · 1785 & 1789',
+                        title: r.criterion,
+                        compareLeft: {
+                          label: 'Chống quân Xiêm (1785)',
+                          value: r.xiem,
+                        },
+                        compareRight: {
+                          label: 'Chống quân Thanh (1789)',
+                          value: r.thanh,
+                        },
+                      })),
+                    })
+                  }
+                  className="group hover:bg-[#E7DEC9] transition-colors duration-150 cursor-zoom-in"
                 >
                   <td className="py-5 px-6 font-bold text-[#1C1714] align-top">
-                    {row.criterion}
+                    <div className="flex items-center justify-between gap-2">
+                      <span>{row.criterion}</span>
+                      <ZoomCornerIcon />
+                    </div>
                   </td>
                   <td className="py-5 px-6 text-[#1C1714] align-top tabular-nums leading-snug font-medium">
                     {row.xiem}
@@ -97,10 +123,29 @@ export function ComparisonAndGallery({
           </table>
         </motion.div>
 
-        <CuteMemoryNote tip={CUTE_MEMORY_TIPS.compare} theme="light" />
+        {/* Embedded Epic Motion Film Reel */}
+        <div className="mt-14 pt-10 border-t border-[#D6CBB8]">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+            <div>
+              <p className="text-lg md:text-xl font-bold tracking-wider text-[#9E2A1C] mb-1">
+                Thước phim lịch sử chuyển động
+              </p>
+              <MaskedHeadline
+                as="h3"
+                className="font-display text-4xl md:text-5xl font-bold text-[#1C1714]"
+              >
+                Phim Ngắn: Bản Hùng Ca Tây Sơn (1784 – 1789)
+              </MaskedHeadline>
+            </div>
+          </div>
+          <EpicMotionFilm
+            autoPlay={false}
+            onExpandModal={onOpenFilm ? () => onOpenFilm(0) : undefined}
+          />
+        </div>
 
         {/* Triumph Feature + Interactive Gallery */}
-        <div className="mt-16 pt-12 border-t border-[#D6CBB8]">
+        <div className="mt-14 pt-12 border-t border-[#D6CBB8]">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
             <div className="lg:col-span-7">
               <CurtainReveal direction="left" duration={0.9}>

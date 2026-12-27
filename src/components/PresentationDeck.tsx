@@ -4,6 +4,7 @@ import {
   Award,
   ChevronLeft,
   ChevronRight,
+  Film,
   Flame,
   LayoutGrid,
   Maximize,
@@ -11,7 +12,6 @@ import {
   Minimize,
   Pause,
   Play,
-  Shield,
   Sparkles,
   Swords,
   X,
@@ -21,7 +21,6 @@ import {
   CAMPAIGNS,
   COMMANDER_ANECDOTES,
   COMPARISON_ROWS,
-  CUTE_MEMORY_TIPS,
   HERO_METRICS,
   MILITARY_SECRETS,
   NGOC_HOI_FORCES,
@@ -40,14 +39,19 @@ import {
   StaggeredQuote,
   TiltCard,
 } from './SlideMotion';
-import { NgocHoiTacticalSVG, RachGamTacticalSVG } from './TacticalMaps';
+import { InteractiveBattleMapPanel } from './TacticalMaps';
 import { AudioToggleButton } from './AudioToggleButton';
 import {
   CampaignQuizPanel,
   CuteMascotSVG,
-  CuteMemoryNote,
 } from './CuteMemoryStickers';
 import { epicAudio } from '../utils/epicAudio';
+import {
+  FontScaleSwitcher,
+  ZoomCornerIcon,
+  type FontScaleMode,
+  type SpotlightSession,
+} from './SpotlightFocus';
 
 export type TransitionPreset = 'auto' | 'curtain' | 'flip3d' | 'zoom';
 
@@ -178,7 +182,7 @@ const SLIDES: SlideMeta[] = [
     id: 'quiz-legacy',
     index: '14',
     title: 'Tổng Kết Điểm Lớp & 3 Mật Mã Thần Tốc',
-    subtitle: 'Góc bí mật quân sự · Ghi nhớ siêu tốc',
+    subtitle: 'Góc giải mã lịch sử · Thành tích cả lớp',
     theme: 'dark',
     defaultTransition: 'zoom',
     springPetals: true,
@@ -271,6 +275,11 @@ interface PresentationDeckProps {
   initialSlideIndex?: number;
   onClose: () => void;
   onInspectArtwork: (plate: ArtworkPlate) => void;
+  onOpenFilm?: (startSceneIdx: number) => void;
+  fontScale: FontScaleMode;
+  onChangeFontScale: (mode: FontScaleMode) => void;
+  onOpenSpotlight: (session: SpotlightSession) => void;
+  isSpotlightOpen?: boolean;
 }
 
 function getSlideVariants(
@@ -364,6 +373,11 @@ export function PresentationDeck({
   initialSlideIndex = 0,
   onClose,
   onInspectArtwork,
+  onOpenFilm,
+  fontScale,
+  onChangeFontScale,
+  onOpenSpotlight,
+  isSpotlightOpen = false,
 }: PresentationDeckProps) {
   const [slideIndex, setSlideIndex] = useState(initialSlideIndex);
   const [direction, setDirection] = useState(1);
@@ -383,13 +397,13 @@ export function PresentationDeck({
   const [selectedXiemCmd, setSelectedXiemCmd] = useState<string | null>(null);
   const [xiemEventIdx, setXiemEventIdx] = useState(0);
   const [rachGamPhase, setRachGamPhase] = useState(1);
-  const [rachGamView, setRachGamView] = useState<'map' | 'forces'>('map');
+  const [rachGamMapTick, setRachGamMapTick] = useState(0);
 
   const [showThanhBalance, setShowThanhBalance] = useState(false);
   const [thanhStepIdx, setThanhStepIdx] = useState(0);
   const [selectedThanhCmd, setSelectedThanhCmd] = useState<string | null>(null);
   const [ngocHoiPhase, setNgocHoiPhase] = useState(1);
-  const [ngocHoiView, setNgocHoiView] = useState<'map' | 'weapons'>('map');
+  const [ngocHoiMapTick, setNgocHoiMapTick] = useState(0);
   const [battleAutoPlay, setBattleAutoPlay] = useState(false);
   const [compareFocusRow, setCompareFocusRow] = useState<number | null>(null);
 
@@ -502,7 +516,7 @@ export function PresentationDeck({
 
   // Keyboard shortcuts
   useEffect(() => {
-    if (!isOpen) return;
+    if (!isOpen || isSpotlightOpen) return;
     const handleKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         if (showOverview) {
@@ -538,6 +552,7 @@ export function PresentationDeck({
     return () => window.removeEventListener('keydown', handleKey);
   }, [
     isOpen,
+    isSpotlightOpen,
     showOverview,
     nextSlide,
     prevSlide,
@@ -596,73 +611,93 @@ export function PresentationDeck({
       aria-modal="true"
       aria-label="Chế độ trình chiếu sử thi Tây Sơn"
     >
-      {/* Top Presenter Header */}
-      <div className="relative z-30 h-16 px-4 md:px-8 flex items-center justify-between gap-4 bg-[#120F0D]/95 border-b border-[#2C241D]">
-        <div className="flex items-center gap-3 min-w-0">
-          <span className="font-mono tabular-nums text-base md:text-lg font-bold text-[#D4A34B] whitespace-nowrap shrink-0">
+      {/* Top Presenter Header (px-locked so giant slide text never breaks chrome) */}
+      <div className="relative z-30 h-[62px] px-[16px] md:px-[28px] flex items-center justify-between gap-[12px] bg-[#120F0D]/95 border-b border-[#2C241D]">
+        <div className="flex items-center gap-[10px] min-w-0">
+          <span className="font-mono tabular-nums text-[15px] md:text-[16px] font-bold text-[#D4A34B] whitespace-nowrap shrink-0">
             Slide {currentSlide.index}/{String(SLIDES.length).padStart(2, '0')}
           </span>
           <span aria-hidden="true" className="text-[#4A3D31]">
             ·
           </span>
-          <span className="font-display text-lg md:text-xl font-bold text-[#FAF6EE] truncate">
+          <span className="font-display text-[16px] md:text-[19px] font-bold text-[#FAF6EE] truncate">
             {currentSlide.title}
           </span>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-[8px] shrink-0">
+          <FontScaleSwitcher
+            value={fontScale}
+            onChange={onChangeFontScale}
+            variant="deck"
+          />
+
           <AudioToggleButton variant="deck" />
+
+          {onOpenFilm && (
+            <button
+              type="button"
+              onClick={() => {
+                epicAudio.enableIfNotMuted();
+                onOpenFilm(slideIndex >= 7 ? 2 : 0);
+              }}
+              className="hidden sm:inline-flex items-center gap-[6px] px-[14px] h-[38px] text-[14px] font-bold bg-[#D4A34B] hover:bg-[#E4B864] text-[#120F0D] transition-colors whitespace-nowrap shrink-0"
+            >
+              <Film className="w-[16px] h-[16px]" />
+              <span>Phim động</span>
+            </button>
+          )}
 
           <button
             type="button"
             onClick={() => setLaserActive((v) => !v)}
-            className={`hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-sm md:text-base font-bold border transition-colors whitespace-nowrap shrink-0 ${
+            className={`hidden md:inline-flex items-center gap-[6px] px-[14px] h-[38px] text-[14px] font-bold border transition-colors whitespace-nowrap shrink-0 ${
               laserActive
                 ? 'bg-[#9E2A1C] text-[#FAF6EE] border-[#D4A34B]'
                 : 'bg-[#1B1613] text-[#CBBCA5] border-[#3B3026] hover:text-[#FAF6EE]'
             }`}
             title="Phím tắt: L"
           >
-            <Sparkles className="w-4 h-4" />
+            <Sparkles className="w-[15px] h-[15px]" />
             <span>Con trỏ</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowOverview((v) => !v)}
-            className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm md:text-base font-bold border transition-colors whitespace-nowrap shrink-0 ${
+            className={`inline-flex items-center gap-[6px] px-[14px] h-[38px] text-[14px] font-bold border transition-colors whitespace-nowrap shrink-0 ${
               showOverview
                 ? 'bg-[#D4A34B] text-[#120F0D] border-[#D4A34B]'
                 : 'bg-[#1B1613] text-[#CBBCA5] border-[#3B3026] hover:text-[#FAF6EE]'
             }`}
             title="Phím tắt: G"
           >
-            <LayoutGrid className="w-4 h-4" />
+            <LayoutGrid className="w-[16px] h-[16px]" />
             <span className="hidden sm:inline">Mục lục</span>
           </button>
 
           <button
             type="button"
             onClick={toggleFullscreen}
-            className="hidden md:inline-flex items-center justify-center w-10 h-10 bg-[#1B1613] text-[#CBBCA5] hover:text-[#FAF6EE] border border-[#3B3026] transition-colors shrink-0"
+            className="hidden lg:inline-flex items-center justify-center w-[38px] h-[38px] bg-[#1B1613] text-[#CBBCA5] hover:text-[#FAF6EE] border border-[#3B3026] transition-colors shrink-0"
             aria-label="Toàn màn hình"
             title="Phím tắt: F"
           >
             {isFullscreen ? (
-              <Minimize className="w-5 h-5" />
+              <Minimize className="w-[18px] h-[18px]" />
             ) : (
-              <Maximize className="w-5 h-5" />
+              <Maximize className="w-[18px] h-[18px]" />
             )}
           </button>
 
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-sm md:text-base font-bold bg-[#261E18] hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#3B3026] transition-colors whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-[6px] px-[14px] h-[38px] text-[14px] font-bold bg-[#261E18] hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#3B3026] transition-colors whitespace-nowrap shrink-0"
             title="Phím tắt: Esc"
           >
-            <X className="w-4 h-4" />
-            <span>Thoát</span>
+            <X className="w-[16px] h-[16px]" />
+            <span className="hidden sm:inline">Thoát</span>
           </button>
         </div>
       </div>
@@ -713,7 +748,7 @@ export function PresentationDeck({
                   <div className="absolute inset-0 bg-gradient-to-r from-[#120F0D]/90 via-[#120F0D]/50 to-transparent" />
                 </motion.div>
 
-                <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 pt-8 pb-6 flex-1 flex flex-col justify-center">
+                <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 pt-8 pb-6 flex-1 flex flex-col justify-center">
                   <motion.div
                     initial={{ opacity: 0, x: -20 }}
                     animate={{ opacity: 1, x: 0 }}
@@ -731,7 +766,7 @@ export function PresentationDeck({
                     as="h1"
                     inView={false}
                     delay={0.22}
-                    className="font-display text-5xl sm:text-6xl lg:text-[5.5rem] font-bold leading-[1.06] text-white max-w-6xl"
+                    className="font-display text-5xl sm:text-6xl lg:text-[5.75rem] font-bold leading-[1.06] text-white max-w-6xl"
                   >
                     Cuộc Kháng Chiến Chống Quân Xiêm &amp; Quân Thanh
                   </MaskedHeadline>
@@ -740,7 +775,7 @@ export function PresentationDeck({
                     initial={{ opacity: 0, y: 18 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.7, delay: 0.4, ease: EPIC_EASE }}
-                    className="mt-5 text-2xl sm:text-3xl lg:text-[2rem] text-[#FAF6EE] max-w-4xl leading-snug font-medium"
+                    className="mt-5 text-2xl sm:text-3xl lg:text-[2.2rem] text-[#FAF6EE] max-w-5xl leading-snug font-medium"
                   >
                     Hai cuộc kháng chiến vĩ đại dưới sự lãnh đạo thiên tài của Hoàng đế Quang Trung – Nguyễn Huệ.
                   </motion.p>
@@ -762,6 +797,19 @@ export function PresentationDeck({
                       <span>Bắt đầu bài trình chiếu</span>
                       <ChevronRight className="w-7 h-7" />
                     </button>
+                    {onOpenFilm && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          epicAudio.enableIfNotMuted();
+                          onOpenFilm(0);
+                        }}
+                        className="inline-flex items-center gap-2.5 px-7 py-4 text-xl sm:text-2xl font-bold bg-[#D4A34B] hover:bg-[#E4B864] text-[#120F0D] transition-colors shadow-lg whitespace-nowrap shrink-0"
+                      >
+                        <Film className="w-6 h-6" />
+                        <span>Xem Phim Sử Thi Động</span>
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => onInspectArtwork(ARTWORK_PLATES.hero)}
@@ -774,26 +822,45 @@ export function PresentationDeck({
                 </div>
 
                 <div className="relative z-10 bg-[#171310]/92 backdrop-blur-sm border-t border-[#2C241D]">
-                  <div className="max-w-[1460px] mx-auto px-6 md:px-12 grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#2C241D]">
+                  <div className="max-w-[1540px] mx-auto px-6 md:px-12 grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#2C241D]">
                     {HERO_METRICS.map((m, idx) => (
-                      <motion.div
+                      <motion.button
                         key={m.label}
+                        type="button"
                         initial={{ opacity: 0, y: 14 }}
                         animate={{ opacity: 1, y: 0 }}
                         transition={{ duration: 0.5, delay: 0.55 + idx * 0.08 }}
-                        className="py-5 px-5 first:pl-0"
+                        onClick={() => {
+                          epicAudio.playFlipCard();
+                          onOpenSpotlight({
+                            theme: 'dark',
+                            index: idx,
+                            items: HERO_METRICS.map((item) => ({
+                              id: `hero-metric-${item.label}`,
+                              eyebrow: 'Con số ấn tượng · 1784 – 1789',
+                              badge: `${item.target.toLocaleString('vi-VN')}${item.suffix}`,
+                              title: item.label,
+                              body: item.detail,
+                              accent: 'gold',
+                            })),
+                          });
+                        }}
+                        className="group text-left py-5 px-5 first:pl-0 hover:bg-[#241D17]/80 transition-colors cursor-zoom-in"
                       >
-                        <p className="font-mono tabular-nums text-4xl md:text-5xl font-bold text-[#D4A34B]">
-                          <AnimatedCounter
-                            target={m.target}
-                            suffix={m.suffix}
-                            formatLocale={m.formatLocale}
-                          />
-                        </p>
-                        <p className="mt-1.5 font-display text-2xl md:text-[1.65rem] font-bold text-[#FAF6EE]">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="font-mono tabular-nums text-4xl md:text-5xl lg:text-[3.3rem] font-bold text-[#D4A34B]">
+                            <AnimatedCounter
+                              target={m.target}
+                              suffix={m.suffix}
+                              formatLocale={m.formatLocale}
+                            />
+                          </p>
+                          <ZoomCornerIcon isDark />
+                        </div>
+                        <p className="mt-1.5 font-display text-2xl md:text-[1.75rem] font-bold text-[#FAF6EE]">
                           {m.label}
                         </p>
-                      </motion.div>
+                      </motion.button>
                     ))}
                   </div>
                 </div>
@@ -802,7 +869,7 @@ export function PresentationDeck({
 
             {/* SLIDE 02: XIEM CAUSES */}
             {currentSlide.id === 'xiem-causes' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <motion.div
                   initial={{ opacity: 0, x: -16 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -821,7 +888,7 @@ export function PresentationDeck({
                     as="h2"
                     inView={false}
                     delay={0.18}
-                    className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-[#1C1714] leading-tight"
+                    className="font-display text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#1C1714] leading-tight"
                   >
                     {xiem.title}: {xiem.causes.heading}
                   </MaskedHeadline>
@@ -856,17 +923,39 @@ export function PresentationDeck({
                       key={pt.index}
                       inView={false}
                       delay={0.28 + idx * 0.14}
-                      className="bg-[#EFE8DA] border-2 border-[#CBBCA5] p-6 sm:p-8"
+                      className="group bg-[#EFE8DA] border-2 border-[#CBBCA5] hover:border-[#9E2A1C] p-6 sm:p-8 cursor-zoom-in transition-colors"
                     >
-                      <span className="font-mono tabular-nums text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-[#9E2A1C]">
-                        {pt.index}
-                      </span>
-                      <h3 className="mt-2 font-display text-3xl sm:text-[2.1rem] font-bold text-[#1C1714] leading-tight">
-                        {pt.title}
-                      </h3>
-                      <p className="mt-3 text-2xl sm:text-[1.75rem] text-[#1C1714] leading-snug font-medium">
-                        {pt.description}
-                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          epicAudio.playFlipCard();
+                          onOpenSpotlight({
+                            theme: 'light',
+                            index: idx,
+                            items: xiem.causes.points.map((p) => ({
+                              id: `xiem-cause-${p.index}`,
+                              eyebrow: `${xiem.title} · Nguyên nhân ${p.index}`,
+                              badge: p.index,
+                              title: p.title,
+                              body: p.description,
+                            })),
+                          });
+                        }}
+                        className="w-full text-left"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-mono tabular-nums text-3xl sm:text-4xl lg:text-[3rem] font-bold text-[#9E2A1C]">
+                            {pt.index}
+                          </span>
+                          <ZoomCornerIcon />
+                        </div>
+                        <h3 className="mt-2 font-display text-3xl sm:text-[2.3rem] font-bold text-[#1C1714] leading-tight">
+                          {pt.title}
+                        </h3>
+                        <p className="mt-3 text-2xl sm:text-[1.9rem] text-[#1C1714] leading-snug font-medium">
+                          {pt.description}
+                        </p>
+                      </button>
                     </TiltCard>
                   ))}
                 </div>
@@ -928,25 +1017,30 @@ export function PresentationDeck({
                   )}
                 </AnimatePresence>
 
-                <CuteMemoryNote tip={CUTE_MEMORY_TIPS.xiemCauses} theme="light" />
               </div>
             )}
 
             {/* SLIDE 03: XIEM LEADERSHIP */}
             {currentSlide.id === 'xiem-leader' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-4">
                     <CurtainReveal direction="left" inView={false} delay={0.15}>
                       <div className="relative bg-[#1B1613] border border-[#3B3026] overflow-hidden group">
-                        <ResilientImage
-                          src={xiem.leadership.chiefPortrait.src}
-                          alt={xiem.leadership.chiefPortrait.alt}
-                          title={xiem.leadership.chiefName}
-                          className="w-full aspect-[4/4.5]"
-                          imgClassName="w-full h-full object-cover object-top"
-                          priority
-                        />
+                        <motion.div
+                          animate={{ scale: [1, 1.06, 1], x: ['0%', '-1%', '0%'] }}
+                          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+                          className="w-full"
+                        >
+                          <ResilientImage
+                            src={xiem.leadership.chiefPortrait.src}
+                            alt={xiem.leadership.chiefPortrait.alt}
+                            title={xiem.leadership.chiefName}
+                            className="w-full aspect-[4/4.5]"
+                            imgClassName="w-full h-full object-cover object-top"
+                            priority
+                          />
+                        </motion.div>
                         <button
                           type="button"
                           onClick={() =>
@@ -975,7 +1069,7 @@ export function PresentationDeck({
                         as="h2"
                         inView={false}
                         delay={0.25}
-                        className="mt-1 font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-[#FAF6EE]"
+                        className="mt-1 font-display text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#FAF6EE]"
                       >
                         {xiem.leadership.chiefName}
                       </MaskedHeadline>
@@ -985,15 +1079,52 @@ export function PresentationDeck({
                       initial={{ opacity: 0, y: 14 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.6, delay: 0.35 }}
-                      className="text-2xl sm:text-[1.65rem] text-[#FAF6EE] leading-snug"
+                      onClick={() => {
+                        epicAudio.playFlipCard();
+                        onOpenSpotlight({
+                          theme: 'dark',
+                          index: 0,
+                          items: [
+                            {
+                              id: 'xiem-chief-bio',
+                              eyebrow: `${xiem.leadership.chiefTitle} · 1785`,
+                              title: xiem.leadership.chiefName,
+                              body: xiem.leadership.chiefBio,
+                              quote: xiem.leadership.keyQuote,
+                              accent: 'gold',
+                            },
+                          ],
+                        });
+                      }}
+                      className="group relative pr-10 text-2xl sm:text-[1.8rem] text-[#FAF6EE] leading-snug cursor-zoom-in hover:text-[#F3D8A4] transition-colors"
                     >
                       {xiem.leadership.chiefBio}
+                      <ZoomCornerIcon isDark className="absolute top-0 right-0" />
                     </motion.p>
 
-                    <div className="py-4 border-y border-[#3B3026]">
-                      <p className="font-display text-2xl sm:text-3xl lg:text-4xl italic text-[#F3D8A4] leading-snug">
+                    <div
+                      onClick={() => {
+                        epicAudio.playFlipCard();
+                        onOpenSpotlight({
+                          theme: 'dark',
+                          index: 0,
+                          items: [
+                            {
+                              id: 'xiem-chief-quote',
+                              eyebrow: `${xiem.leadership.chiefName} · 1785`,
+                              title: 'Câu Nói Bất Hủ',
+                              quote: xiem.leadership.keyQuote,
+                              accent: 'gold',
+                            },
+                          ],
+                        });
+                      }}
+                      className="group relative py-4 pr-10 border-y border-[#3B3026] hover:border-[#D4A34B] cursor-zoom-in transition-colors"
+                    >
+                      <p className="font-display text-2xl sm:text-3xl lg:text-[2.6rem] italic text-[#F3D8A4] leading-snug">
                         “<StaggeredQuote text={xiem.leadership.keyQuote} inView={false} delay={0.42} />”
                       </p>
+                      <ZoomCornerIcon isDark className="absolute top-4 right-0" />
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1001,9 +1132,8 @@ export function PresentationDeck({
                         const isSelected = selectedXiemCmd === cmd.name;
                         const anecdote = COMMANDER_ANECDOTES[cmd.name];
                         return (
-                          <motion.button
+                          <motion.div
                             key={cmd.name}
-                            type="button"
                             initial={{ opacity: 0, y: 16 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.45 + idx * 0.1, ease: EPIC_EASE }}
@@ -1011,28 +1141,45 @@ export function PresentationDeck({
                               epicAudio.enableIfNotMuted();
                               epicAudio.playFlipCard();
                               setSelectedXiemCmd(isSelected ? null : cmd.name);
+                              onOpenSpotlight({
+                                theme: 'dark',
+                                index: idx,
+                                items: xiem.leadership.commanders.map((c) => {
+                                  const a = COMMANDER_ANECDOTES[c.name];
+                                  return {
+                                    id: `xiem-cmd-${c.name}`,
+                                    eyebrow: `Bộ Chỉ Huy Tây Sơn · ${a ? a.badge : c.title}`,
+                                    title: c.name,
+                                    body: a ? a.detail : c.role,
+                                    subnote: a ? `Vai trò chính: ${c.role}` : undefined,
+                                    accent: 'gold',
+                                  };
+                                }),
+                              });
                             }}
-                            className={`text-left p-5 sm:p-6 border-2 transition-colors ${
+                            className={`group text-left p-5 sm:p-6 border-2 transition-colors cursor-zoom-in ${
                               isSelected
                                 ? 'bg-[#261B16] border-[#D4A34B]'
-                                : 'bg-[#191411] border-[#3B3026] hover:border-[#786B59]'
+                                : 'bg-[#191411] border-[#3B3026] hover:border-[#D4A34B]'
                             }`}
                           >
-                            <p className="font-display text-2xl sm:text-3xl font-bold text-[#FAF6EE]">
-                              {cmd.name}
-                            </p>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-display text-2xl sm:text-[1.9rem] font-bold text-[#FAF6EE]">
+                                {cmd.name}
+                              </p>
+                              <ZoomCornerIcon isDark />
+                            </div>
                             <p className="text-lg sm:text-xl font-bold text-[#D4A34B] mt-1">
                               {isSelected && anecdote ? anecdote.badge : cmd.title}
                             </p>
-                            <p className="mt-2 text-xl sm:text-[1.4rem] text-[#EFE8DA] leading-snug">
+                            <p className="mt-2 text-xl sm:text-[1.55rem] text-[#EFE8DA] leading-snug">
                               {isSelected && anecdote ? anecdote.detail : cmd.role}
                             </p>
-                          </motion.button>
+                          </motion.div>
                         );
                       })}
                     </div>
 
-                    <CuteMemoryNote tip={CUTE_MEMORY_TIPS.xiemLeader} theme="dark" />
                   </div>
                 </div>
               </div>
@@ -1040,7 +1187,7 @@ export function PresentationDeck({
 
             {/* SLIDE 04: XIEM TIMELINE */}
             {currentSlide.id === 'xiem-timeline' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -1052,7 +1199,7 @@ export function PresentationDeck({
                   as="h2"
                   inView={false}
                   delay={0.12}
-                  className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-[#1C1714]"
+                  className="font-display text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#1C1714]"
                 >
                   Bốn Mốc Chuyển Biến Cục Diện
                 </MaskedHeadline>
@@ -1081,8 +1228,8 @@ export function PresentationDeck({
                               className="absolute inset-0 bg-[#E8DFCE]"
                             />
                           )}
-                          <div className="relative z-10 sm:w-44 shrink-0">
-                            <span className="font-mono tabular-nums text-xl sm:text-2xl font-bold text-[#9E2A1C] block">
+                          <div className="relative z-10 sm:w-48 shrink-0">
+                            <span className="font-mono tabular-nums text-2xl sm:text-[1.65rem] font-bold text-[#9E2A1C] block">
                               {ev.date}
                             </span>
                             <span className="text-lg font-bold text-[#5E5243]">
@@ -1090,10 +1237,10 @@ export function PresentationDeck({
                             </span>
                           </div>
                           <div className="relative z-10">
-                            <h3 className="font-display text-2xl sm:text-[1.85rem] font-bold text-[#1C1714] leading-tight">
+                            <h3 className="font-display text-2xl sm:text-[2rem] font-bold text-[#1C1714] leading-tight">
                               {ev.title}
                             </h3>
-                            <p className="mt-1.5 text-xl sm:text-2xl text-[#241E19] leading-snug">
+                            <p className="mt-1.5 text-xl sm:text-[1.55rem] text-[#241E19] leading-snug">
                               {ev.summary}
                             </p>
                           </div>
@@ -1103,7 +1250,24 @@ export function PresentationDeck({
                   </div>
 
                   <div className="lg:col-span-5 space-y-5">
-                    <div className="bg-[#EFE8DA] border-2 border-[#CBBCA5] p-7 sm:p-8">
+                    <div
+                      onClick={() => {
+                        epicAudio.playFlipCard();
+                        onOpenSpotlight({
+                          theme: 'light',
+                          index: xiemEventIdx,
+                          items: xiem.developments.map((d) => ({
+                            id: d.id,
+                            eyebrow: `Diễn biến chống Xiêm · ${d.phase}`,
+                            badge: d.date,
+                            title: d.title,
+                            body: d.detail,
+                            subnote: d.summary,
+                          })),
+                        });
+                      }}
+                      className="group bg-[#EFE8DA] border-2 border-[#CBBCA5] hover:border-[#9E2A1C] p-7 sm:p-8 cursor-zoom-in transition-colors"
+                    >
                       <AnimatePresence mode="wait">
                         <motion.div
                           key={xiem.developments[xiemEventIdx].id}
@@ -1112,14 +1276,17 @@ export function PresentationDeck({
                           exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
                           transition={{ duration: 0.3, ease: EPIC_EASE }}
                         >
-                          <p className="font-mono text-xl font-bold text-[#9E2A1C]">
-                            {xiem.developments[xiemEventIdx].phase} ·{' '}
-                            {xiem.developments[xiemEventIdx].date}
-                          </p>
-                          <h3 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#1C1714] leading-tight">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-mono text-xl font-bold text-[#9E2A1C]">
+                              {xiem.developments[xiemEventIdx].phase} ·{' '}
+                              {xiem.developments[xiemEventIdx].date}
+                            </p>
+                            <ZoomCornerIcon />
+                          </div>
+                          <h3 className="mt-2 font-display text-3xl sm:text-[2.35rem] font-bold text-[#1C1714] leading-tight">
                             {xiem.developments[xiemEventIdx].title}
                           </h3>
-                          <p className="mt-3 text-2xl sm:text-[1.65rem] text-[#1C1714] leading-snug font-medium">
+                          <p className="mt-3 text-2xl sm:text-[1.8rem] text-[#1C1714] leading-snug font-medium">
                             {xiem.developments[xiemEventIdx].detail}
                           </p>
                           <div className="mt-6 pt-4 border-t border-[#CBBCA5] flex items-center justify-between gap-3">
@@ -1128,7 +1295,8 @@ export function PresentationDeck({
                             </span>
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 epicAudio.playTap();
                                 setXiemEventIdx((p) => (p + 1) % 4);
                               }}
@@ -1142,7 +1310,6 @@ export function PresentationDeck({
                       </AnimatePresence>
                     </div>
 
-                    <CuteMemoryNote tip={CUTE_MEMORY_TIPS.xiemTimeline} theme="light" />
                   </div>
                 </div>
               </div>
@@ -1150,7 +1317,7 @@ export function PresentationDeck({
 
             {/* SLIDE 05: RACH GAM BATTLE */}
             {currentSlide.id === 'rach-gam-battle' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#2C241D]">
                   <div>
                     <p className="text-xl sm:text-2xl font-mono font-bold text-[#D4A34B]">
@@ -1160,7 +1327,7 @@ export function PresentationDeck({
                       as="h2"
                       inView={false}
                       delay={0.1}
-                      className="mt-1 font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-[#FAF6EE]"
+                      className="mt-1 font-display text-4xl sm:text-5xl lg:text-[3.85rem] font-bold text-[#FAF6EE]"
                     >
                       {xiem.decisiveBattle.name}
                     </MaskedHeadline>
@@ -1172,7 +1339,7 @@ export function PresentationDeck({
                       onClick={() => {
                         epicAudio.enableIfNotMuted();
                         epicAudio.playBattlePhase(1);
-                        setRachGamView('map');
+                        setRachGamMapTick((t) => t + 1);
                         setRachGamPhase(1);
                         setBattleAutoPlay(true);
                       }}
@@ -1193,104 +1360,20 @@ export function PresentationDeck({
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                  <div className="lg:col-span-7 bg-[#15110E] border border-[#3B3026] p-4 flex flex-col justify-between">
-                    <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#2C241D]">
-                      <div className="inline-flex bg-[#120F0D] border border-[#2C241D] p-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            epicAudio.playTap();
-                            setRachGamView('map');
-                          }}
-                          className={`px-4 py-2 text-lg font-bold transition-colors whitespace-nowrap ${
-                            rachGamView === 'map'
-                              ? 'bg-[#9E2A1C] text-[#FAF6EE]'
-                              : 'text-[#CBBCA5] hover:text-[#FAF6EE]'
-                          }`}
-                        >
-                          Sơ đồ sông Tiền
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            epicAudio.playTap();
-                            setRachGamView('forces');
-                          }}
-                          className={`px-4 py-2 text-lg font-bold transition-colors whitespace-nowrap ${
-                            rachGamView === 'forces'
-                              ? 'bg-[#9E2A1C] text-[#FAF6EE]'
-                              : 'text-[#CBBCA5] hover:text-[#FAF6EE]'
-                          }`}
-                        >
-                          Binh lực &amp; Hỏa công
-                        </button>
-                      </div>
-                      <span className="hidden sm:inline font-mono text-lg font-semibold text-[#D4A34B]">
-                        {xiem.decisiveBattle.location}
-                      </span>
-                    </div>
-
-                    {rachGamView === 'map' ? (
-                      <div className="flex-1 flex items-center justify-center">
-                        <RachGamTacticalSVG activePhase={rachGamPhase} />
-                      </div>
-                    ) : (
-                      <div className="flex-1 flex flex-col justify-center space-y-5 p-2">
-                        <div className="p-5 bg-[#191411] border border-[#3B3026] space-y-4">
-                          <div>
-                            <div className="flex justify-between text-xl sm:text-2xl font-bold text-[#FAF6EE] mb-1.5">
-                              <span>{RACH_GAM_FORCES.xiemLabel}</span>
-                              <span className="font-mono text-[#D4A34B]">
-                                {RACH_GAM_FORCES.xiemCount}
-                              </span>
-                            </div>
-                            <div className="h-4 bg-[#261E18] overflow-hidden">
-                              <motion.div
-                                initial={{ scaleX: 0 }}
-                                animate={{ scaleX: RACH_GAM_FORCES.xiemPercent / 100 }}
-                                transition={{ duration: 0.8, ease: EPIC_EASE }}
-                                className="h-full w-full bg-[#8C7E6A] origin-left"
-                              />
-                            </div>
-                          </div>
-                          <div>
-                            <div className="flex justify-between text-xl sm:text-2xl font-bold text-[#FAF6EE] mb-1.5">
-                              <span>{RACH_GAM_FORCES.taySonLabel}</span>
-                              <span className="font-mono text-[#E88578]">
-                                {RACH_GAM_FORCES.taySonCount}
-                              </span>
-                            </div>
-                            <div className="h-4 bg-[#261E18] overflow-hidden">
-                              <motion.div
-                                initial={{ scaleX: 0 }}
-                                animate={{ scaleX: RACH_GAM_FORCES.taySonPercent / 100 }}
-                                transition={{ duration: 0.8, delay: 0.15, ease: EPIC_EASE }}
-                                className="h-full w-full bg-[#9E2A1C] origin-left"
-                              />
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                          {RACH_GAM_FORCES.weapons.map((w) => (
-                            <div
-                              key={w.name}
-                              className="p-5 bg-[#1B1613] border border-[#3B3026]"
-                            >
-                              <p className="font-display text-2xl sm:text-3xl font-bold text-[#F3D8A4]">
-                                {w.name}
-                              </p>
-                              <p className="mt-2 text-xl sm:text-2xl text-[#EFE8DA] leading-snug">
-                                {w.role}
-                              </p>
-                              <p className="mt-2.5 font-mono text-lg font-bold text-[#D4A34B]">
-                                Kết quả: {w.impact}
-                              </p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                  <div className="lg:col-span-7">
+                    <InteractiveBattleMapPanel
+                      battleId="rach-gam"
+                      locationLabel={xiem.decisiveBattle.location}
+                      activePhase={rachGamPhase}
+                      onSelectPhase={(phase) => {
+                        setBattleAutoPlay(false);
+                        setRachGamPhase(phase);
+                      }}
+                      showForcesTab={true}
+                      compact={true}
+                      forceMapTick={rachGamMapTick}
+                      onOpenFilmModal={onOpenFilm}
+                    />
                   </div>
 
                   <div className="lg:col-span-5 flex flex-col justify-between gap-4">
@@ -1332,30 +1415,54 @@ export function PresentationDeck({
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -8 }}
                             transition={{ duration: 0.25 }}
-                            className="mt-5"
+                            onClick={() => {
+                              epicAudio.playFlipCard();
+                              onOpenSpotlight({
+                                theme: 'dark',
+                                index: rachGamPhase - 1,
+                                items: xiem.decisiveBattle.phases.map((p) => ({
+                                  id: `rg-phase-${p.id}`,
+                                  eyebrow: `${xiem.decisiveBattle.name} · Đợt ${p.id}`,
+                                  badge: p.timeframe,
+                                  title: p.headline,
+                                  body: p.description,
+                                  subnote: `Điểm chốt: ${p.tacticalNote}`,
+                                  accent: 'gold',
+                                })),
+                              });
+                            }}
+                            className="group mt-5 p-3 -m-3 hover:bg-[#231B16] transition-colors cursor-zoom-in"
                           >
-                            <p className="font-mono text-xl font-bold text-[#D4A34B]">
-                              Đợt {rachGamPhase} ·{' '}
-                              {xiem.decisiveBattle.phases[rachGamPhase - 1].timeframe}
-                            </p>
-                            <h3 className="mt-2 font-display text-3xl sm:text-[2.1rem] font-bold text-white leading-tight">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-mono text-xl font-bold text-[#D4A34B]">
+                                Đợt {rachGamPhase} ·{' '}
+                                {xiem.decisiveBattle.phases[rachGamPhase - 1].timeframe}
+                              </p>
+                              <ZoomCornerIcon isDark />
+                            </div>
+                            <h3 className="mt-2 font-display text-3xl sm:text-[2.25rem] font-bold text-white leading-tight">
                               {xiem.decisiveBattle.phases[rachGamPhase - 1].headline}
                             </h3>
-                            <p className="mt-3 text-2xl sm:text-[1.6rem] text-[#FAF6EE] leading-snug">
+                            <p className="mt-3 text-2xl sm:text-[1.75rem] text-[#FAF6EE] leading-snug">
                               {xiem.decisiveBattle.phases[rachGamPhase - 1].description}
                             </p>
                             <div className="mt-4 pt-3 border-t border-[#2C241D]">
                               <p className="text-xl font-bold text-[#D4A34B]">Điểm chốt</p>
-                              <p className="mt-1 text-xl sm:text-2xl text-[#E6D8C2] leading-snug">
+                              <p className="mt-1 text-xl sm:text-[1.55rem] text-[#E6D8C2] leading-snug">
                                 {xiem.decisiveBattle.phases[rachGamPhase - 1].tacticalNote}
                               </p>
                             </div>
                           </motion.div>
                         </AnimatePresence>
                       </div>
-                    </div>
 
-                    <CuteMemoryNote tip={CUTE_MEMORY_TIPS.rachGam} theme="dark" />
+                      <div className="mt-5 pt-3 border-t border-[#2C241D] flex items-center justify-between text-base sm:text-lg text-[#C4B49D]">
+                        <span>Chạm điểm sáng hoặc Thử tài Chỉ huy</span>
+                        <span className="font-mono font-bold text-[#D4A34B]">
+                          0{rachGamPhase}/03
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -1363,18 +1470,24 @@ export function PresentationDeck({
 
             {/* SLIDE 06: XIEM OUTCOMES */}
             {currentSlide.id === 'xiem-outcomes' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-5 space-y-5">
                     <CurtainReveal direction="center" inView={false} delay={0.15}>
                       <div className="relative border border-[#D6CBB8] bg-[#16120F] overflow-hidden">
-                        <ResilientImage
-                          src={ARTWORK_PLATES.rachGam.src}
-                          alt={ARTWORK_PLATES.rachGam.alt}
-                          title={ARTWORK_PLATES.rachGam.title}
-                          className="w-full aspect-video"
-                          priority
-                        />
+                        <motion.div
+                          animate={{ scale: [1, 1.07, 1], x: ['0%', '1.2%', '0%'] }}
+                          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+                          className="w-full"
+                        >
+                          <ResilientImage
+                            src={ARTWORK_PLATES.rachGam.src}
+                            alt={ARTWORK_PLATES.rachGam.alt}
+                            title={ARTWORK_PLATES.rachGam.title}
+                            className="w-full aspect-video"
+                            priority
+                          />
+                        </motion.div>
                         <button
                           type="button"
                           onClick={() => onInspectArtwork(ARTWORK_PLATES.rachGam)}
@@ -1388,7 +1501,7 @@ export function PresentationDeck({
 
                     <div className="grid grid-cols-3 gap-3">
                       <div className="p-4 bg-[#EFE8DA] border-2 border-[#CBBCA5]">
-                        <p className="font-mono text-3xl sm:text-4xl font-bold text-[#9E2A1C]">
+                        <p className="font-mono text-3xl sm:text-[2.5rem] font-bold text-[#9E2A1C]">
                           <AnimatedCounter target={40000} suffix="+" formatLocale />
                         </p>
                         <p className="mt-1 text-lg sm:text-xl font-bold text-[#1C1714] leading-tight">
@@ -1396,7 +1509,7 @@ export function PresentationDeck({
                         </p>
                       </div>
                       <div className="p-4 bg-[#EFE8DA] border-2 border-[#CBBCA5]">
-                        <p className="font-mono text-3xl sm:text-4xl font-bold text-[#9E2A1C]">
+                        <p className="font-mono text-3xl sm:text-[2.5rem] font-bold text-[#9E2A1C]">
                           <AnimatedCounter target={300} suffix="" formatLocale={false} />
                         </p>
                         <p className="mt-1 text-lg sm:text-xl font-bold text-[#1C1714] leading-tight">
@@ -1404,7 +1517,7 @@ export function PresentationDeck({
                         </p>
                       </div>
                       <div className="p-4 bg-[#EFE8DA] border-2 border-[#CBBCA5]">
-                        <p className="font-mono text-3xl sm:text-4xl font-bold text-[#9E2A1C]">
+                        <p className="font-mono text-3xl sm:text-[2.5rem] font-bold text-[#9E2A1C]">
                           01 đêm
                         </p>
                         <p className="mt-1 text-lg sm:text-xl font-bold text-[#1C1714] leading-tight">
@@ -1420,7 +1533,7 @@ export function PresentationDeck({
                         as="h2"
                         inView={false}
                         delay={0.18}
-                        className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-[#1C1714]"
+                        className="font-display text-4xl sm:text-5xl lg:text-[3.7rem] font-bold text-[#1C1714]"
                       >
                         Kết Quả &amp; Ý Nghĩa Lịch Sử (1785)
                       </MaskedHeadline>
@@ -1437,29 +1550,55 @@ export function PresentationDeck({
 
                     <div className="divide-y divide-[#D6CBB8] border-y-2 border-[#D6CBB8]">
                       {[...xiem.outcomes.results, ...xiem.outcomes.significance].map(
-                        (line, idx) => (
-                          <motion.div
+                        (line, idx, allLines) => (
+                          <motion.button
                             key={idx}
+                            type="button"
                             initial={{ opacity: 0, x: 18 }}
                             animate={{ opacity: 1, x: 0 }}
                             transition={{
                               delay: 0.28 + idx * 0.1,
                               ease: EPIC_EASE,
                             }}
-                            className="flex items-start gap-4 py-3.5"
+                            onClick={() => {
+                              epicAudio.playFlipCard();
+                              onOpenSpotlight({
+                                theme: 'light',
+                                index: idx,
+                                items: allLines.map((l, lIdx) => ({
+                                  id: `xiem-out-${lIdx}`,
+                                  eyebrow:
+                                    lIdx < xiem.outcomes.results.length
+                                      ? `Kết quả chiến thắng 1785 · 0${lIdx + 1}`
+                                      : `Ý nghĩa lịch sử 1785 · 0${lIdx + 1}`,
+                                  badge: `0${lIdx + 1}`,
+                                  title:
+                                    lIdx < xiem.outcomes.results.length
+                                      ? 'Kết Quả Chiến Thắng'
+                                      : 'Ý Nghĩa Lịch Sử',
+                                  body: l,
+                                  accent:
+                                    lIdx < xiem.outcomes.results.length
+                                      ? 'crimson'
+                                      : 'gold',
+                                })),
+                              });
+                            }}
+                            className="group w-full text-left flex items-start justify-between gap-4 py-3.5 px-2 hover:bg-[#E7DEC9] transition-colors cursor-zoom-in"
                           >
-                            <span className="font-mono text-2xl font-bold text-[#9E2A1C] mt-0.5 shrink-0">
-                              0{idx + 1}
-                            </span>
-                            <p className="text-2xl sm:text-[1.6rem] text-[#1C1714] leading-snug font-medium">
-                              {line}
-                            </p>
-                          </motion.div>
+                            <div className="flex items-start gap-4">
+                              <span className="font-mono text-2xl font-bold text-[#9E2A1C] mt-0.5 shrink-0">
+                                0{idx + 1}
+                              </span>
+                              <p className="text-2xl sm:text-[1.75rem] text-[#1C1714] leading-snug font-medium">
+                                {line}
+                              </p>
+                            </div>
+                            <ZoomCornerIcon />
+                          </motion.button>
                         )
                       )}
                     </div>
-
-                    <CuteMemoryNote tip={CUTE_MEMORY_TIPS.xiemOutcomes} theme="light" />
                   </div>
                 </div>
               </div>
@@ -1467,7 +1606,7 @@ export function PresentationDeck({
 
             {/* SLIDE 07 (NEW): XIEM QUIZ */}
             {currentSlide.id === 'xiem-quiz' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <CampaignQuizPanel
                   title="Ôn Nhanh: Chiến Thắng Quân Xiêm (1785)"
                   subtitle="Slide 07 · Thử tài khán giả sau Phần I · Rạch Gầm – Xoài Mút"
@@ -1483,7 +1622,7 @@ export function PresentationDeck({
 
             {/* SLIDE 08: THANH CAUSES */}
             {currentSlide.id === 'thanh-causes' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <motion.div
                   initial={{ opacity: 0, x: -14 }}
                   animate={{ opacity: 1, x: 0 }}
@@ -1501,7 +1640,7 @@ export function PresentationDeck({
                     as="h2"
                     inView={false}
                     delay={0.14}
-                    className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-[#1C1714] leading-tight"
+                    className="font-display text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#1C1714] leading-tight"
                   >
                     {thanh.title}: {thanh.causes.heading}
                   </MaskedHeadline>
@@ -1536,17 +1675,39 @@ export function PresentationDeck({
                       key={pt.index}
                       inView={false}
                       delay={0.24 + idx * 0.12}
-                      className="bg-[#EFE8DA] border-2 border-[#CBBCA5] p-6 sm:p-8"
+                      className="group bg-[#EFE8DA] border-2 border-[#CBBCA5] hover:border-[#9E2A1C] p-6 sm:p-8 cursor-zoom-in transition-colors"
                     >
-                      <span className="font-mono tabular-nums text-3xl sm:text-4xl lg:text-[2.75rem] font-bold text-[#9E2A1C]">
-                        {pt.index}
-                      </span>
-                      <h3 className="mt-2 font-display text-3xl sm:text-[2.1rem] font-bold text-[#1C1714] leading-tight">
-                        {pt.title}
-                      </h3>
-                      <p className="mt-3 text-2xl sm:text-[1.75rem] text-[#1C1714] leading-snug font-medium">
-                        {pt.description}
-                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          epicAudio.playFlipCard();
+                          onOpenSpotlight({
+                            theme: 'light',
+                            index: idx,
+                            items: thanh.causes.points.map((p) => ({
+                              id: `thanh-cause-${p.index}`,
+                              eyebrow: `${thanh.title} · Nguyên nhân ${p.index}`,
+                              badge: p.index,
+                              title: p.title,
+                              body: p.description,
+                            })),
+                          });
+                        }}
+                        className="w-full text-left"
+                      >
+                        <div className="flex items-start justify-between gap-2">
+                          <span className="font-mono tabular-nums text-3xl sm:text-4xl lg:text-[3rem] font-bold text-[#9E2A1C]">
+                            {pt.index}
+                          </span>
+                          <ZoomCornerIcon />
+                        </div>
+                        <h3 className="mt-2 font-display text-3xl sm:text-[2.3rem] font-bold text-[#1C1714] leading-tight">
+                          {pt.title}
+                        </h3>
+                        <p className="mt-3 text-2xl sm:text-[1.9rem] text-[#1C1714] leading-snug font-medium">
+                          {pt.description}
+                        </p>
+                      </button>
                     </TiltCard>
                   ))}
                 </div>
@@ -1608,25 +1769,30 @@ export function PresentationDeck({
                   )}
                 </AnimatePresence>
 
-                <CuteMemoryNote tip={CUTE_MEMORY_TIPS.thanhCauses} theme="light" />
               </div>
             )}
 
             {/* SLIDE 09: QUANG TRUNG PROCLAMATION */}
             {currentSlide.id === 'quang-trung-leader' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
                   <div className="lg:col-span-4">
                     <CurtainReveal direction="up" inView={false} delay={0.15}>
                       <div className="relative bg-[#1B1613] border border-[#3B3026] overflow-hidden">
-                        <ResilientImage
-                          src={thanh.leadership.chiefPortrait.src}
-                          alt={thanh.leadership.chiefPortrait.alt}
-                          title={thanh.leadership.chiefName}
-                          className="w-full aspect-[4/4.5]"
-                          imgClassName="w-full h-full object-cover object-top"
-                          priority
-                        />
+                        <motion.div
+                          animate={{ scale: [1, 1.06, 1], x: ['0%', '1%', '0%'] }}
+                          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+                          className="w-full"
+                        >
+                          <ResilientImage
+                            src={thanh.leadership.chiefPortrait.src}
+                            alt={thanh.leadership.chiefPortrait.alt}
+                            title={thanh.leadership.chiefName}
+                            className="w-full aspect-[4/4.5]"
+                            imgClassName="w-full h-full object-cover object-top"
+                            priority
+                          />
+                        </motion.div>
                         <button
                           type="button"
                           onClick={() =>
@@ -1651,7 +1817,7 @@ export function PresentationDeck({
                           as="h2"
                           inView={false}
                           delay={0.2}
-                          className="mt-1 font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-[#FAF6EE]"
+                          className="mt-1 font-display text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#FAF6EE]"
                         >
                           {thanh.leadership.chiefName}
                         </MaskedHeadline>
@@ -1671,19 +1837,56 @@ export function PresentationDeck({
                       </button>
                     </div>
 
-                    <div className="py-3.5 border-y border-[#3B3026]">
-                      <p className="font-display text-2xl sm:text-3xl lg:text-4xl italic text-[#F3D8A4] leading-snug">
+                    <div
+                      onClick={() => {
+                        epicAudio.playFlipCard();
+                        onOpenSpotlight({
+                          theme: 'dark',
+                          index: 0,
+                          items: [
+                            {
+                              id: 'thanh-hich-quote',
+                              eyebrow: `${thanh.leadership.chiefTitle} · ${thanh.leadership.chiefName}`,
+                              title: 'Hịch Xuất Quân Mùa Xuân 1789',
+                              quote: thanh.leadership.keyQuote,
+                              accent: 'gold',
+                            },
+                          ],
+                        });
+                      }}
+                      className="group relative py-3.5 pr-10 border-y border-[#3B3026] hover:border-[#D4A34B] cursor-zoom-in transition-colors"
+                    >
+                      <p className="font-display text-2xl sm:text-3xl lg:text-[2.6rem] italic text-[#F3D8A4] leading-snug">
                         “<StaggeredQuote text={thanh.leadership.keyQuote} inView={false} delay={0.32} />”
                       </p>
+                      <ZoomCornerIcon isDark className="absolute top-4 right-0" />
                     </div>
 
                     <motion.p
                       initial={{ opacity: 0 }}
                       animate={{ opacity: 1 }}
                       transition={{ delay: 0.4 }}
-                      className="text-2xl sm:text-[1.6rem] text-[#FAF6EE] leading-snug"
+                      onClick={() => {
+                        epicAudio.playFlipCard();
+                        onOpenSpotlight({
+                          theme: 'dark',
+                          index: 0,
+                          items: [
+                            {
+                              id: 'thanh-chief-bio',
+                              eyebrow: `${thanh.leadership.chiefTitle} · 1788 – 1789`,
+                              title: thanh.leadership.chiefName,
+                              body: thanh.leadership.chiefBio,
+                              quote: thanh.leadership.keyQuote,
+                              accent: 'gold',
+                            },
+                          ],
+                        });
+                      }}
+                      className="group relative pr-10 text-2xl sm:text-[1.8rem] text-[#FAF6EE] leading-snug cursor-zoom-in hover:text-[#F3D8A4] transition-colors"
                     >
                       {thanh.leadership.chiefBio}
+                      <ZoomCornerIcon isDark className="absolute top-0 right-0" />
                     </motion.p>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1691,9 +1894,8 @@ export function PresentationDeck({
                         const isSelected = selectedThanhCmd === cmd.name;
                         const anecdote = COMMANDER_ANECDOTES[cmd.name];
                         return (
-                          <motion.button
+                          <motion.div
                             key={cmd.name}
-                            type="button"
                             initial={{ opacity: 0, y: 14 }}
                             animate={{ opacity: 1, y: 0 }}
                             transition={{ delay: 0.46 + idx * 0.08, ease: EPIC_EASE }}
@@ -1701,28 +1903,45 @@ export function PresentationDeck({
                               epicAudio.enableIfNotMuted();
                               epicAudio.playFlipCard();
                               setSelectedThanhCmd(isSelected ? null : cmd.name);
+                              onOpenSpotlight({
+                                theme: 'dark',
+                                index: idx,
+                                items: thanh.leadership.commanders.map((c) => {
+                                  const a = COMMANDER_ANECDOTES[c.name];
+                                  return {
+                                    id: `thanh-cmd-${c.name}`,
+                                    eyebrow: `Bộ Chỉ Huy Tây Sơn · ${a ? a.badge : c.title}`,
+                                    title: c.name,
+                                    body: a ? a.detail : c.role,
+                                    subnote: a ? `Vai trò chính: ${c.role}` : undefined,
+                                    accent: 'gold',
+                                  };
+                                }),
+                              });
                             }}
-                            className={`text-left p-5 border-2 transition-colors ${
+                            className={`group text-left p-5 border-2 transition-colors cursor-zoom-in ${
                               isSelected
                                 ? 'bg-[#261B16] border-[#D4A34B]'
-                                : 'bg-[#191411] border-[#3B3026] hover:border-[#786B59]'
+                                : 'bg-[#191411] border-[#3B3026] hover:border-[#D4A34B]'
                             }`}
                           >
-                            <p className="font-display text-2xl sm:text-3xl font-bold text-[#FAF6EE]">
-                              {cmd.name}
-                            </p>
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-display text-2xl sm:text-[1.9rem] font-bold text-[#FAF6EE]">
+                                {cmd.name}
+                              </p>
+                              <ZoomCornerIcon isDark />
+                            </div>
                             <p className="text-lg sm:text-xl font-bold text-[#D4A34B] mt-1">
                               {isSelected && anecdote ? anecdote.badge : cmd.title}
                             </p>
-                            <p className="mt-2 text-xl sm:text-[1.4rem] text-[#EFE8DA] leading-snug">
+                            <p className="mt-2 text-xl sm:text-[1.55rem] text-[#EFE8DA] leading-snug">
                               {isSelected && anecdote ? anecdote.detail : cmd.role}
                             </p>
-                          </motion.button>
+                          </motion.div>
                         );
                       })}
                     </div>
 
-                    <CuteMemoryNote tip={CUTE_MEMORY_TIPS.quangTrung} theme="dark" />
                   </div>
                 </div>
               </div>
@@ -1730,7 +1949,7 @@ export function PresentationDeck({
 
             {/* SLIDE 10: THANH TIMELINE */}
             {currentSlide.id === 'thanh-timeline' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <motion.p
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
@@ -1742,7 +1961,7 @@ export function PresentationDeck({
                   as="h2"
                   inView={false}
                   delay={0.12}
-                  className="font-display text-4xl sm:text-5xl lg:text-[3.75rem] font-bold text-[#1C1714]"
+                  className="font-display text-4xl sm:text-5xl lg:text-[4rem] font-bold text-[#1C1714]"
                 >
                   Bốn Bước Hành Quân Thần Tốc Ra Bắc
                 </MaskedHeadline>
@@ -1772,7 +1991,7 @@ export function PresentationDeck({
                             />
                           )}
                           <div className="relative z-10 sm:w-48 shrink-0">
-                            <span className="font-mono tabular-nums text-xl sm:text-2xl font-bold text-[#9E2A1C] block">
+                            <span className="font-mono tabular-nums text-2xl sm:text-[1.65rem] font-bold text-[#9E2A1C] block">
                               {ev.date}
                             </span>
                             <span className="text-lg font-bold text-[#5E5243]">
@@ -1780,10 +1999,10 @@ export function PresentationDeck({
                             </span>
                           </div>
                           <div className="relative z-10">
-                            <h3 className="font-display text-2xl sm:text-[1.85rem] font-bold text-[#1C1714] leading-tight">
+                            <h3 className="font-display text-2xl sm:text-[2rem] font-bold text-[#1C1714] leading-tight">
                               {ev.title}
                             </h3>
-                            <p className="mt-1.5 text-xl sm:text-2xl text-[#241E19] leading-snug">
+                            <p className="mt-1.5 text-xl sm:text-[1.55rem] text-[#241E19] leading-snug">
                               {ev.summary}
                             </p>
                           </div>
@@ -1793,7 +2012,24 @@ export function PresentationDeck({
                   </div>
 
                   <div className="lg:col-span-5 space-y-5">
-                    <div className="bg-[#EFE8DA] border-2 border-[#CBBCA5] p-7 sm:p-8">
+                    <div
+                      onClick={() => {
+                        epicAudio.playFlipCard();
+                        onOpenSpotlight({
+                          theme: 'light',
+                          index: thanhStepIdx,
+                          items: thanh.developments.map((d) => ({
+                            id: d.id,
+                            eyebrow: `Hành quân thần tốc · ${d.phase}`,
+                            badge: d.date,
+                            title: d.title,
+                            body: d.detail,
+                            subnote: d.summary,
+                          })),
+                        });
+                      }}
+                      className="group bg-[#EFE8DA] border-2 border-[#CBBCA5] hover:border-[#9E2A1C] p-7 sm:p-8 cursor-zoom-in transition-colors"
+                    >
                       <AnimatePresence mode="wait">
                         <motion.div
                           key={thanh.developments[thanhStepIdx].id}
@@ -1802,14 +2038,17 @@ export function PresentationDeck({
                           exit={{ opacity: 0, y: -10, filter: 'blur(4px)' }}
                           transition={{ duration: 0.3, ease: EPIC_EASE }}
                         >
-                          <p className="font-mono text-xl font-bold text-[#9E2A1C]">
-                            {thanh.developments[thanhStepIdx].phase} ·{' '}
-                            {thanh.developments[thanhStepIdx].date}
-                          </p>
-                          <h3 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#1C1714] leading-tight">
+                          <div className="flex items-start justify-between gap-2">
+                            <p className="font-mono text-xl font-bold text-[#9E2A1C]">
+                              {thanh.developments[thanhStepIdx].phase} ·{' '}
+                              {thanh.developments[thanhStepIdx].date}
+                            </p>
+                            <ZoomCornerIcon />
+                          </div>
+                          <h3 className="mt-2 font-display text-3xl sm:text-[2.35rem] font-bold text-[#1C1714] leading-tight">
                             {thanh.developments[thanhStepIdx].title}
                           </h3>
-                          <p className="mt-3 text-2xl sm:text-[1.65rem] text-[#1C1714] leading-snug font-medium">
+                          <p className="mt-3 text-2xl sm:text-[1.8rem] text-[#1C1714] leading-snug font-medium">
                             {thanh.developments[thanhStepIdx].detail}
                           </p>
                           <div className="mt-6 pt-4 border-t border-[#CBBCA5] flex items-center justify-between gap-3">
@@ -1818,7 +2057,8 @@ export function PresentationDeck({
                             </span>
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={(e) => {
+                                e.stopPropagation();
                                 epicAudio.playTap();
                                 setThanhStepIdx((p) => (p + 1) % 4);
                               }}
@@ -1832,7 +2072,6 @@ export function PresentationDeck({
                       </AnimatePresence>
                     </div>
 
-                    <CuteMemoryNote tip={CUTE_MEMORY_TIPS.thanhTimeline} theme="light" />
                   </div>
                 </div>
               </div>
@@ -1840,7 +2079,7 @@ export function PresentationDeck({
 
             {/* SLIDE 11: NGOC HOI - DONG DA BATTLE */}
             {currentSlide.id === 'ngoc-hoi-battle' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#2C241D]">
                   <div>
                     <p className="text-xl sm:text-2xl font-mono font-bold text-[#D4A34B]">
@@ -1851,7 +2090,7 @@ export function PresentationDeck({
                       as="h2"
                       inView={false}
                       delay={0.1}
-                      className="mt-1 font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-[#FAF6EE]"
+                      className="mt-1 font-display text-4xl sm:text-5xl lg:text-[3.85rem] font-bold text-[#FAF6EE]"
                     >
                       {thanh.decisiveBattle.name}
                     </MaskedHeadline>
@@ -1863,7 +2102,7 @@ export function PresentationDeck({
                       onClick={() => {
                         epicAudio.enableIfNotMuted();
                         epicAudio.playBattlePhase(1);
-                        setNgocHoiView('map');
+                        setNgocHoiMapTick((t) => t + 1);
                         setNgocHoiPhase(1);
                         setBattleAutoPlay(true);
                       }}
@@ -1886,73 +2125,20 @@ export function PresentationDeck({
                 </div>
 
                 <div className="mt-5 grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-                  <div className="lg:col-span-7 bg-[#15110E] border border-[#3B3026] p-4 flex flex-col justify-between">
-                    <div className="flex items-center justify-between gap-2 pb-3 mb-3 border-b border-[#2C241D]">
-                      <div className="inline-flex bg-[#120F0D] border border-[#2C241D] p-1">
-                        <button
-                          type="button"
-                          onClick={() => {
-                            epicAudio.playTap();
-                            setNgocHoiView('map');
-                          }}
-                          className={`px-4 py-2 text-lg font-bold transition-colors whitespace-nowrap ${
-                            ngocHoiView === 'map'
-                              ? 'bg-[#9E2A1C] text-[#FAF6EE]'
-                              : 'text-[#CBBCA5] hover:text-[#FAF6EE]'
-                          }`}
-                        >
-                          Sơ đồ 5 mũi tiến công
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            epicAudio.playTap();
-                            setNgocHoiView('weapons');
-                          }}
-                          className={`px-4 py-2 text-lg font-bold transition-colors whitespace-nowrap ${
-                            ngocHoiView === 'weapons'
-                              ? 'bg-[#9E2A1C] text-[#FAF6EE]'
-                              : 'text-[#CBBCA5] hover:text-[#FAF6EE]'
-                          }`}
-                        >
-                          Vũ khí &amp; Đột kích
-                        </button>
-                      </div>
-                      <span className="hidden sm:inline font-mono text-lg font-semibold text-[#D4A34B]">
-                        {thanh.decisiveBattle.location}
-                      </span>
-                    </div>
-
-                    {ngocHoiView === 'map' ? (
-                      <div className="flex-1 flex items-center justify-center">
-                        <NgocHoiTacticalSVG activePhase={ngocHoiPhase} />
-                      </div>
-                    ) : (
-                      <div className="flex-1 flex flex-col justify-center space-y-3.5 p-2">
-                        {NGOC_HOI_FORCES.weapons.map((w, idx) => (
-                          <motion.div
-                            key={w.name}
-                            initial={{ opacity: 0, x: -12 }}
-                            animate={{ opacity: 1, x: 0 }}
-                            transition={{ delay: idx * 0.1 }}
-                            className="p-5 bg-[#191411] border border-[#3B3026]"
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <p className="font-display text-2xl sm:text-3xl font-bold text-[#F3D8A4]">
-                                0{idx + 1}. {w.name}
-                              </p>
-                              <Shield className="w-6 h-6 text-[#D4A34B]" />
-                            </div>
-                            <p className="mt-2 text-xl sm:text-2xl text-[#FAF6EE] leading-snug">
-                              {w.role}
-                            </p>
-                            <p className="mt-2 font-mono text-lg font-bold text-[#D4A34B]">
-                              Tác dụng: {w.impact}
-                            </p>
-                          </motion.div>
-                        ))}
-                      </div>
-                    )}
+                  <div className="lg:col-span-7">
+                    <InteractiveBattleMapPanel
+                      battleId="ngoc-hoi"
+                      locationLabel={thanh.decisiveBattle.location}
+                      activePhase={ngocHoiPhase}
+                      onSelectPhase={(phase) => {
+                        setBattleAutoPlay(false);
+                        setNgocHoiPhase(phase);
+                      }}
+                      showForcesTab={true}
+                      compact={true}
+                      forceMapTick={ngocHoiMapTick}
+                      onOpenFilmModal={onOpenFilm}
+                    />
                   </div>
 
                   <div className="lg:col-span-5 flex flex-col justify-between gap-4">
@@ -1994,30 +2180,54 @@ export function PresentationDeck({
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -8 }}
                             transition={{ duration: 0.25 }}
-                            className="mt-5"
+                            onClick={() => {
+                              epicAudio.playFlipCard();
+                              onOpenSpotlight({
+                                theme: 'dark',
+                                index: ngocHoiPhase - 1,
+                                items: thanh.decisiveBattle.phases.map((p) => ({
+                                  id: `nh-phase-${p.id}`,
+                                  eyebrow: `${thanh.decisiveBattle.name} · Đợt ${p.id}`,
+                                  badge: p.timeframe,
+                                  title: p.headline,
+                                  body: p.description,
+                                  subnote: `Điểm chốt: ${p.tacticalNote}`,
+                                  accent: 'gold',
+                                })),
+                              });
+                            }}
+                            className="group mt-5 p-3 -m-3 hover:bg-[#231B16] transition-colors cursor-zoom-in"
                           >
-                            <p className="font-mono text-xl font-bold text-[#D4A34B]">
-                              Đợt {ngocHoiPhase} ·{' '}
-                              {thanh.decisiveBattle.phases[ngocHoiPhase - 1].timeframe}
-                            </p>
-                            <h3 className="mt-2 font-display text-3xl sm:text-[2.1rem] font-bold text-white leading-tight">
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="font-mono text-xl font-bold text-[#D4A34B]">
+                                Đợt {ngocHoiPhase} ·{' '}
+                                {thanh.decisiveBattle.phases[ngocHoiPhase - 1].timeframe}
+                              </p>
+                              <ZoomCornerIcon isDark />
+                            </div>
+                            <h3 className="mt-2 font-display text-3xl sm:text-[2.25rem] font-bold text-white leading-tight">
                               {thanh.decisiveBattle.phases[ngocHoiPhase - 1].headline}
                             </h3>
-                            <p className="mt-3 text-2xl sm:text-[1.6rem] text-[#FAF6EE] leading-snug">
+                            <p className="mt-3 text-2xl sm:text-[1.75rem] text-[#FAF6EE] leading-snug">
                               {thanh.decisiveBattle.phases[ngocHoiPhase - 1].description}
                             </p>
                             <div className="mt-4 pt-3 border-t border-[#2C241D]">
                               <p className="text-xl font-bold text-[#D4A34B]">Điểm chốt</p>
-                              <p className="mt-1 text-xl sm:text-2xl text-[#E6D8C2] leading-snug">
+                              <p className="mt-1 text-xl sm:text-[1.55rem] text-[#E6D8C2] leading-snug">
                                 {thanh.decisiveBattle.phases[ngocHoiPhase - 1].tacticalNote}
                               </p>
                             </div>
                           </motion.div>
                         </AnimatePresence>
                       </div>
-                    </div>
 
-                    <CuteMemoryNote tip={CUTE_MEMORY_TIPS.ngocHoi} theme="dark" />
+                      <div className="mt-5 pt-3 border-t border-[#2C241D] flex items-center justify-between text-base sm:text-lg text-[#C4B49D]">
+                        <span>Chạm điểm sáng hoặc Thử tài Chỉ huy</span>
+                        <span className="font-mono font-bold text-[#D4A34B]">
+                          0{ngocHoiPhase}/03
+                        </span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -2025,7 +2235,7 @@ export function PresentationDeck({
 
             {/* SLIDE 12 (NEW): THANH QUIZ */}
             {currentSlide.id === 'thanh-quiz' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <CampaignQuizPanel
                   title="Ôn Nhanh: Đại Thắng Quân Thanh (1789)"
                   subtitle="Slide 12 · Thử tài khán giả sau Phần II · Ngọc Hồi – Đống Đa"
@@ -2041,18 +2251,24 @@ export function PresentationDeck({
 
             {/* SLIDE 13: TRIUMPH & COMPARISON */}
             {currentSlide.id === 'triumph-compare' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <div className="grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
                   <div className="lg:col-span-5">
                     <CurtainReveal direction="left" inView={false} delay={0.12}>
                       <div className="relative border border-[#D6CBB8] bg-[#16120F] overflow-hidden">
-                        <ResilientImage
-                          src={ARTWORK_PLATES.triumph.src}
-                          alt={ARTWORK_PLATES.triumph.alt}
-                          title={ARTWORK_PLATES.triumph.title}
-                          className="w-full aspect-[4/3]"
-                          priority
-                        />
+                        <motion.div
+                          animate={{ scale: [1, 1.07, 1], x: ['0%', '-1.2%', '0%'] }}
+                          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+                          className="w-full"
+                        >
+                          <ResilientImage
+                            src={ARTWORK_PLATES.triumph.src}
+                            alt={ARTWORK_PLATES.triumph.alt}
+                            title={ARTWORK_PLATES.triumph.title}
+                            className="w-full aspect-[4/3]"
+                            priority
+                          />
+                        </motion.div>
                         <button
                           type="button"
                           onClick={() => onInspectArtwork(ARTWORK_PLATES.triumph)}
@@ -2063,12 +2279,33 @@ export function PresentationDeck({
                         </button>
                       </div>
                     </CurtainReveal>
-                    <p className="mt-4 font-display text-2xl sm:text-3xl italic text-[#1C1714] leading-snug">
-                      “<StaggeredQuote text={thanh.outcomes.epicQuote.text} inView={false} delay={0.4} />”
-                    </p>
-                    <p className="mt-1.5 text-lg font-bold text-[#5E5243]">
-                      — {thanh.outcomes.epicQuote.attribution}
-                    </p>
+                    <div
+                      onClick={() => {
+                        epicAudio.playFlipCard();
+                        onOpenSpotlight({
+                          theme: 'dark',
+                          index: 0,
+                          items: [
+                            {
+                              id: 'triumph-quote',
+                              eyebrow: thanh.outcomes.epicQuote.attribution,
+                              title: 'Khúc Khải Hoàn Mùa Xuân 1789',
+                              quote: thanh.outcomes.epicQuote.text,
+                              accent: 'gold',
+                            },
+                          ],
+                        });
+                      }}
+                      className="group relative mt-4 pr-10 cursor-zoom-in"
+                    >
+                      <p className="font-display text-2xl sm:text-[1.85rem] italic text-[#1C1714] group-hover:text-[#9E2A1C] leading-snug transition-colors">
+                        “<StaggeredQuote text={thanh.outcomes.epicQuote.text} inView={false} delay={0.4} />”
+                      </p>
+                      <p className="mt-1.5 text-lg font-bold text-[#5E5243]">
+                        — {thanh.outcomes.epicQuote.attribution}
+                      </p>
+                      <ZoomCornerIcon className="absolute top-0 right-0" />
+                    </div>
                   </div>
 
                   <div className="lg:col-span-7 space-y-5">
@@ -2077,7 +2314,7 @@ export function PresentationDeck({
                         as="h2"
                         inView={false}
                         delay={0.14}
-                        className="font-display text-4xl sm:text-5xl lg:text-[3.4rem] font-bold text-[#1C1714]"
+                        className="font-display text-4xl sm:text-5xl lg:text-[3.7rem] font-bold text-[#1C1714]"
                       >
                         Song Kiếm Trấn Quốc: 1785 &amp; 1789
                       </MaskedHeadline>
@@ -2093,7 +2330,7 @@ export function PresentationDeck({
                     </div>
 
                     <div className="border-2 border-[#CBBCA5] bg-[#EFE8DA] overflow-x-auto">
-                      <table className="w-full text-left border-collapse text-xl sm:text-[1.35rem]">
+                      <table className="w-full text-left border-collapse text-xl sm:text-[1.5rem]">
                         <thead>
                           <tr className="border-b-2 border-[#CBBCA5] bg-[#E6DDD0]">
                             <th className="py-3.5 px-4 font-display text-xl sm:text-2xl font-bold text-[#1C1714]">
@@ -2117,15 +2354,35 @@ export function PresentationDeck({
                                 animate={{ opacity: 1, x: 0 }}
                                 transition={{ delay: 0.25 + idx * 0.08 }}
                                 onClick={() => {
-                                  epicAudio.playTap();
-                                  setCompareFocusRow(focused ? null : idx);
+                                  epicAudio.playFlipCard();
+                                  setCompareFocusRow(idx);
+                                  onOpenSpotlight({
+                                    theme: 'light',
+                                    index: idx,
+                                    items: COMPARISON_ROWS.map((r) => ({
+                                      id: `deck-cmp-${r.criterion}`,
+                                      eyebrow: 'Đối chiếu lịch sử · 1785 & 1789',
+                                      title: r.criterion,
+                                      compareLeft: {
+                                        label: 'Chống quân Xiêm (1785)',
+                                        value: r.xiem,
+                                      },
+                                      compareRight: {
+                                        label: 'Chống quân Thanh (1789)',
+                                        value: r.thanh,
+                                      },
+                                    })),
+                                  });
                                 }}
-                                className={`cursor-pointer transition-colors ${
+                                className={`group cursor-zoom-in transition-colors ${
                                   focused ? 'bg-[#E2D6C2]' : 'hover:bg-[#E7DEC9]'
                                 }`}
                               >
                                 <td className="py-3.5 px-4 font-bold text-[#1C1714]">
-                                  {row.criterion}
+                                  <div className="flex items-center justify-between gap-2">
+                                    <span>{row.criterion}</span>
+                                    <ZoomCornerIcon />
+                                  </div>
                                 </td>
                                 <td className="py-3.5 px-4 text-[#1C1714] tabular-nums leading-snug font-medium">
                                   {row.xiem}
@@ -2139,8 +2396,6 @@ export function PresentationDeck({
                         </tbody>
                       </table>
                     </div>
-
-                    <CuteMemoryNote tip={CUTE_MEMORY_TIPS.compare} theme="light" />
                   </div>
                 </div>
               </div>
@@ -2148,7 +2403,7 @@ export function PresentationDeck({
 
             {/* SLIDE 14: SUMMARY SCOREBOARD & 3 MILITARY SECRETS */}
             {currentSlide.id === 'quiz-legacy' && (
-              <div className="relative z-10 max-w-[1460px] mx-auto w-full px-6 md:px-12 py-6">
+              <div className="relative z-10 max-w-[1540px] mx-auto w-full px-6 md:px-12 py-6">
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-[#2C241D]">
                   <div>
                     <p className="text-xl sm:text-2xl font-mono font-bold text-[#D4A34B]">
@@ -2158,7 +2413,7 @@ export function PresentationDeck({
                       as="h2"
                       inView={false}
                       delay={0.1}
-                      className="mt-1 font-display text-4xl sm:text-5xl lg:text-[3.5rem] font-bold text-[#FAF6EE]"
+                      className="mt-1 font-display text-4xl sm:text-5xl lg:text-[3.85rem] font-bold text-[#FAF6EE]"
                     >
                       Bí Mật Thần Tốc &amp; Thành Tích Cả Lớp
                     </MaskedHeadline>
@@ -2181,10 +2436,10 @@ export function PresentationDeck({
                         <CuteMascotSVG type="blossom" size={86} mood="happy" />
                       </div>
 
-                      <h3 className="mt-5 font-display text-3xl sm:text-4xl font-bold text-[#F3D8A4]">
+                      <h3 className="mt-5 font-display text-3xl sm:text-[2.35rem] font-bold text-[#F3D8A4]">
                         Hoàn Thành Xuất Sắc!
                       </h3>
-                      <p className="mt-2 text-2xl sm:text-[1.6rem] text-[#FAF6EE] leading-snug">
+                      <p className="mt-2 text-2xl sm:text-[1.75rem] text-[#FAF6EE] leading-snug">
                         Cảm ơn cô/thầy và các bạn đã cùng hành quân qua 2 chiến công lẫy lừng năm 1785 &amp; 1789!
                       </p>
                     </div>
@@ -2231,16 +2486,33 @@ export function PresentationDeck({
                     </p>
 
                     <div className="flex-1 flex flex-col gap-4">
-                      {MILITARY_SECRETS.map((item) => {
+                      {MILITARY_SECRETS.map((item, sIdx) => {
                         const isRevealed = Boolean(flippedSecrets[item.id]);
                         return (
-                          <motion.button
+                          <motion.div
                             key={item.id}
-                            type="button"
-                            onClick={() => toggleSecretCard(item.id)}
+                            onClick={() => {
+                              if (!isRevealed) {
+                                toggleSecretCard(item.id);
+                              } else {
+                                epicAudio.playFlipCard();
+                                onOpenSpotlight({
+                                  theme: 'dark',
+                                  index: sIdx,
+                                  items: MILITARY_SECRETS.map((sec) => ({
+                                    id: `secret-${sec.id}`,
+                                    eyebrow: `Mật mã quân sự · ${sec.code}`,
+                                    title: sec.title,
+                                    body: sec.secret,
+                                    subnote: `★ ${sec.fact}`,
+                                    accent: 'gold',
+                                  })),
+                                });
+                              }
+                            }}
                             whileHover={{ y: -2 }}
                             whileTap={{ scale: 0.99 }}
-                            className={`text-left p-5 sm:p-6 border-2 transition-colors flex-1 flex flex-col justify-between ${
+                            className={`group text-left p-5 sm:p-6 border-2 transition-colors flex-1 flex flex-col justify-between cursor-pointer ${
                               isRevealed
                                 ? 'bg-[#221914] border-[#D4A34B]'
                                 : 'bg-[#191411] border-[#3B3026] hover:border-[#D4A34B]/70'
@@ -2250,12 +2522,15 @@ export function PresentationDeck({
                               <span className="font-mono text-base sm:text-lg font-bold text-[#D4A34B]">
                                 {item.code}
                               </span>
-                              <span className="font-mono text-base sm:text-lg font-bold text-[#CBBCA5]">
-                                {isRevealed ? 'Thu gọn ▲' : 'Bấm lật mật mã ▼'}
-                              </span>
+                              <div className="flex items-center gap-2">
+                                <span className="font-mono text-base sm:text-lg font-bold text-[#CBBCA5]">
+                                  {isRevealed ? 'Bấm để phóng to' : 'Bấm lật mật mã ▼'}
+                                </span>
+                                {isRevealed && <ZoomCornerIcon isDark />}
+                              </div>
                             </div>
 
-                            <h4 className="mt-1.5 font-display text-2xl sm:text-3xl font-bold text-[#FAF6EE] leading-tight">
+                            <h4 className="mt-1.5 font-display text-2xl sm:text-[2rem] font-bold text-[#FAF6EE] leading-tight">
                               {item.title}
                             </h4>
 
@@ -2269,7 +2544,7 @@ export function PresentationDeck({
                                   transition={{ duration: 0.22 }}
                                   className="mt-2 space-y-1.5"
                                 >
-                                  <p className="text-xl sm:text-2xl text-[#FAF6EE] leading-snug">
+                                  <p className="text-xl sm:text-[1.65rem] text-[#FAF6EE] leading-snug">
                                     {item.secret}
                                   </p>
                                   <p className="font-mono text-lg sm:text-xl font-bold text-[#F3D8A4] pt-1">
@@ -2282,13 +2557,13 @@ export function PresentationDeck({
                                   initial={{ opacity: 0 }}
                                   animate={{ opacity: 1 }}
                                   exit={{ opacity: 0 }}
-                                  className="mt-2 text-xl sm:text-2xl italic text-[#CBBCA5] leading-snug"
+                                  className="mt-2 text-xl sm:text-[1.65rem] italic text-[#CBBCA5] leading-snug"
                                 >
                                   {item.hook}
                                 </motion.p>
                               )}
                             </AnimatePresence>
-                          </motion.button>
+                          </motion.div>
                         );
                       })}
                     </div>
@@ -2380,7 +2655,7 @@ export function PresentationDeck({
         </AnimatePresence>
       </div>
 
-      {/* Bottom Presenter Control Bar */}
+      {/* Bottom Presenter Control Bar (px-locked for giant mode) */}
       <div className="relative z-30 bg-[#120F0D]/95 border-t border-[#2C241D]">
         {isAutoPlay && !showOverview && (
           <motion.div
@@ -2392,15 +2667,15 @@ export function PresentationDeck({
           />
         )}
 
-        <div className="px-4 md:px-8 h-16 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="hidden lg:inline text-base font-medium text-[#B3A58F] whitespace-nowrap">
-              Hiệu ứng chuyển:
+        <div className="px-[16px] md:px-[28px] h-[60px] flex items-center justify-between gap-[12px]">
+          <div className="flex items-center gap-[10px] min-w-0">
+            <span className="hidden xl:inline text-[14px] font-medium text-[#B3A58F] whitespace-nowrap">
+              Hiệu ứng:
             </span>
             <div
               role="tablist"
               aria-label="Chọn hiệu ứng chuyển slide"
-              className="inline-flex items-center p-1 bg-[#1B1613] border border-[#3B3026]"
+              className="inline-flex items-center p-[3px] bg-[#1B1613] border border-[#3B3026]"
             >
               {TRANSITION_OPTIONS.map((opt) => {
                 const active = transitionPreset === opt.id;
@@ -2411,7 +2686,7 @@ export function PresentationDeck({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setTransitionPreset(opt.id)}
-                    className={`relative px-3.5 py-1.5 text-sm md:text-base font-bold transition-colors whitespace-nowrap shrink-0 ${
+                    className={`relative px-[12px] py-[5px] text-[13px] md:text-[14px] font-bold transition-colors whitespace-nowrap shrink-0 ${
                       active
                         ? 'text-[#120F0D]'
                         : 'text-[#B3A58F] hover:text-[#FAF6EE]'
@@ -2431,7 +2706,7 @@ export function PresentationDeck({
             </div>
           </div>
 
-          <div className="hidden md:flex items-center gap-2">
+          <div className="hidden md:flex items-center gap-[6px]">
             {SLIDES.map((s, idx) => {
               const active = idx === slideIndex;
               return (
@@ -2440,23 +2715,23 @@ export function PresentationDeck({
                   type="button"
                   onClick={() => goToSlide(idx)}
                   aria-label={`Chuyển đến slide ${s.index}`}
-                  className={`h-2.5 transition-all duration-300 ${
+                  className={`h-[10px] transition-all duration-300 ${
                     active
-                      ? 'w-8 bg-[#D4A34B]'
+                      ? 'w-[28px] bg-[#D4A34B]'
                       : s.isQuiz
-                        ? 'w-3.5 bg-[#9E2A1C] hover:bg-[#D4A34B]'
-                        : 'w-3 bg-[#3B3026] hover:bg-[#786B59]'
+                        ? 'w-[12px] bg-[#9E2A1C] hover:bg-[#D4A34B]'
+                        : 'w-[10px] bg-[#3B3026] hover:bg-[#786B59]'
                   }`}
                 />
               );
             })}
           </div>
 
-          <div className="flex items-center gap-2.5 shrink-0">
+          <div className="flex items-center gap-[8px] shrink-0">
             <button
               type="button"
               onClick={() => setIsAutoPlay((v) => !v)}
-              className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm md:text-base font-bold border transition-colors whitespace-nowrap shrink-0 ${
+              className={`inline-flex items-center gap-[6px] px-[14px] h-[38px] text-[14px] font-bold border transition-colors whitespace-nowrap shrink-0 ${
                 isAutoPlay
                   ? 'bg-[#D4A34B] text-[#120F0D] border-[#D4A34B]'
                   : 'bg-[#1B1613] text-[#CBBCA5] border-[#3B3026] hover:text-[#FAF6EE]'
@@ -2465,12 +2740,12 @@ export function PresentationDeck({
             >
               {isAutoPlay ? (
                 <>
-                  <Pause className="w-4 h-4" />
+                  <Pause className="w-[15px] h-[15px]" />
                   <span className="hidden sm:inline">Tạm dừng</span>
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4" />
+                  <Play className="w-[15px] h-[15px]" />
                   <span className="hidden sm:inline">Tự chạy</span>
                 </>
               )}
@@ -2480,21 +2755,21 @@ export function PresentationDeck({
               type="button"
               onClick={prevSlide}
               disabled={slideIndex === 0}
-              className="inline-flex items-center justify-center w-11 h-10 bg-[#1B1613] hover:bg-[#2B221B] disabled:opacity-35 text-[#FAF6EE] border border-[#3B3026] transition-colors"
+              className="inline-flex items-center justify-center w-[42px] h-[38px] bg-[#1B1613] hover:bg-[#2B221B] disabled:opacity-35 text-[#FAF6EE] border border-[#3B3026] transition-colors"
               aria-label="Slide trước"
             >
-              <ChevronLeft className="w-5 h-5" />
+              <ChevronLeft className="w-[20px] h-[20px]" />
             </button>
 
             <button
               type="button"
               onClick={nextSlide}
               disabled={slideIndex === SLIDES.length - 1 && !isAutoPlay}
-              className="inline-flex items-center gap-1.5 px-5 h-10 bg-[#9E2A1C] hover:bg-[#B43323] disabled:opacity-35 text-base font-bold text-[#FAF6EE] transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-[6px] px-[18px] h-[38px] bg-[#9E2A1C] hover:bg-[#B43323] disabled:opacity-35 text-[15px] font-bold text-[#FAF6EE] transition-colors whitespace-nowrap"
               aria-label="Slide tiếp theo"
             >
               <span>Tiếp</span>
-              <ChevronRight className="w-5 h-5" />
+              <ChevronRight className="w-[18px] h-[18px]" />
             </button>
           </div>
         </div>

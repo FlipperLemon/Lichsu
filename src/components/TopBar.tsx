@@ -1,12 +1,20 @@
 import { motion, useScroll, useSpring } from 'motion/react';
 import { Presentation } from 'lucide-react';
+import { FontScaleSwitcher, type FontScaleMode } from './SpotlightFocus';
 
 interface TopBarProps {
   onNavigate: (sectionId: string) => void;
   onStartPresentation: () => void;
+  fontScale: FontScaleMode;
+  onChangeFontScale: (mode: FontScaleMode) => void;
 }
 
-export function TopBar({ onNavigate, onStartPresentation }: TopBarProps) {
+export function TopBar({
+  onNavigate,
+  onStartPresentation,
+  fontScale,
+  onChangeFontScale,
+}: TopBarProps) {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 180,
@@ -24,18 +32,18 @@ export function TopBar({ onNavigate, onStartPresentation }: TopBarProps) {
 
   return (
     <header className="sticky top-0 z-40 bg-[#120F0D]/92 backdrop-blur-md border-b border-[#2C241D]">
-      <div className="max-w-[1480px] mx-auto px-5 md:px-10 h-20 flex items-center justify-between gap-8">
+      <div className="max-w-[1480px] mx-auto px-[20px] md:px-[40px] h-[72px] flex items-center justify-between gap-[20px]">
         <a
           href="#tong-quan"
           onClick={(e) => handleNavClick(e, 'tong-quan')}
-          className="font-display text-2xl md:text-3xl font-bold tracking-tight text-[#F6F1E7] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#D4A34B]"
+          className="font-display text-[22px] md:text-[26px] font-bold tracking-tight text-[#F6F1E7] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#D4A34B]"
         >
           Hào Khí Tây Sơn
         </a>
 
         <nav
           aria-label="Điều hướng nội dung sử thi"
-          className="hidden md:flex items-center gap-8 text-lg lg:text-xl font-medium text-[#DFD5C5]"
+          className="hidden lg:flex items-center gap-[28px] text-[16px] xl:text-[18px] font-medium text-[#DFD5C5]"
         >
           <a
             href="#tong-quan"
@@ -67,16 +75,23 @@ export function TopBar({ onNavigate, onStartPresentation }: TopBarProps) {
           </a>
         </nav>
 
-        <div className="flex items-center shrink-0">
+        <div className="flex items-center gap-[12px] shrink-0">
+          <FontScaleSwitcher
+            value={fontScale}
+            onChange={onChangeFontScale}
+            variant="topbar"
+          />
+
           <motion.button
             type="button"
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.97 }}
             onClick={onStartPresentation}
-            className="inline-flex items-center gap-2.5 px-5 py-3 text-base md:text-lg font-bold text-[#F6F1E7] bg-[#9E2A1C] hover:bg-[#B43323] transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#D4A34B]"
+            className="inline-flex items-center gap-[8px] px-[18px] py-[10px] text-[15px] md:text-[16px] font-bold text-[#F6F1E7] bg-[#9E2A1C] hover:bg-[#B43323] transition-colors duration-200 whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-[#D4A34B]"
           >
-            <Presentation className="w-5 h-5 text-[#F3D8A4]" />
-            <span>Trình chiếu Slide</span>
+            <Presentation className="w-[18px] h-[18px] text-[#F3D8A4]" />
+            <span className="hidden sm:inline">Trình chiếu Slide</span>
+            <span className="sm:hidden">Slide</span>
           </motion.button>
         </div>
       </div>

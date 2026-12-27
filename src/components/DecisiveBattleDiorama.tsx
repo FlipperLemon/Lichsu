@@ -5,21 +5,21 @@ import type { ArtworkPlate, DecisiveBattle } from '../data/historicalData';
 import { ResilientImage } from './ResilientImage';
 import { EpicEmbers } from './EpicEmbers';
 import { CurtainReveal, EPIC_EASE, MaskedHeadline, TiltCard } from './SlideMotion';
-import { NgocHoiTacticalSVG, RachGamTacticalSVG } from './TacticalMaps';
-import { CUTE_MEMORY_TIPS } from '../data/historicalData';
-import { CuteMemoryNote } from './CuteMemoryStickers';
+import { InteractiveBattleMapPanel } from './TacticalMaps';
 import { epicAudio } from '../utils/epicAudio';
 
 interface DecisiveBattleDioramaProps {
   battle: DecisiveBattle;
   anchorId: string;
   onInspectArtwork: (plate: ArtworkPlate) => void;
+  onOpenFilm?: (startSceneIdx: number) => void;
 }
 
 export function DecisiveBattleDiorama({
   battle,
   anchorId,
   onInspectArtwork,
+  onOpenFilm,
 }: DecisiveBattleDioramaProps) {
   const [activePhase, setActivePhase] = useState<number>(1);
   const [isAutoPlaying, setIsAutoPlaying] = useState<boolean>(false);
@@ -103,13 +103,19 @@ export function DecisiveBattleDiorama({
         <div className="mt-8">
           <CurtainReveal direction="center" duration={0.95}>
             <div className="relative bg-[#1B1613] border border-[#3B3026] overflow-hidden group">
-              <ResilientImage
-                src={battle.artwork.src}
-                alt={battle.artwork.alt}
-                title={battle.artwork.title}
-                className="w-full aspect-video max-h-[580px]"
-                imgClassName="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.05]"
-              />
+              <motion.div
+                animate={{ scale: [1, 1.06, 1], x: ['0%', '-1.2%', '0%'] }}
+                transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+                className="w-full aspect-video max-h-[580px] will-change-transform"
+              >
+                <ResilientImage
+                  src={battle.artwork.src}
+                  alt={battle.artwork.alt}
+                  title={battle.artwork.title}
+                  className="w-full h-full"
+                  imgClassName="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.05]"
+                />
+              </motion.div>
               <div
                 className="absolute inset-0 bg-gradient-to-t from-[#120F0D]/80 via-transparent to-transparent pointer-events-none"
                 aria-hidden="true"
@@ -147,41 +153,20 @@ export function DecisiveBattleDiorama({
           </TiltCard>
         </div>
 
-        {/* Interactive SVG Tactical Map + 3 Sliding Phases */}
+        {/* Interactive Tactical Map + Commander Challenge + 3 Sliding Phases */}
         <div className="mt-8 grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
-          <div className="lg:col-span-7 bg-[#15110E] border-2 border-[#3B3026] flex flex-col justify-between">
-            <div className="flex flex-wrap items-center justify-between gap-3 px-6 py-4 border-b border-[#2C241D]">
-              <span className="text-xl font-bold text-[#D4A34B]">
-                Sơ đồ chiến thuật động
-              </span>
-              <motion.button
-                type="button"
-                whileHover={{ scale: 1.04 }}
-                whileTap={{ scale: 0.96 }}
-                onClick={handleReplay}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-base md:text-lg font-bold bg-[#261E18] hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#3B3026] transition-colors duration-150 whitespace-nowrap"
-              >
-                {isAutoPlaying ? (
-                  <>
-                    <RotateCcw className="w-5 h-5" />
-                    <span>Đang phát...</span>
-                  </>
-                ) : (
-                  <>
-                    <Play className="w-5 h-5 text-[#D4A34B]" />
-                    <span>Phát diễn biến</span>
-                  </>
-                )}
-              </motion.button>
-            </div>
-
-            <div className="p-3 md:p-5 flex-1 flex items-center justify-center">
-              {battle.id === 'rach-gam' ? (
-                <RachGamTacticalSVG activePhase={activePhase} />
-              ) : (
-                <NgocHoiTacticalSVG activePhase={activePhase} />
-              )}
-            </div>
+          <div className="lg:col-span-7">
+            <InteractiveBattleMapPanel
+              battleId={battle.id}
+              locationLabel={battle.location}
+              activePhase={activePhase}
+              onSelectPhase={(phase) => {
+                setIsAutoPlaying(false);
+                setActivePhase(phase);
+              }}
+              showForcesTab={true}
+              onOpenFilmModal={onOpenFilm}
+            />
           </div>
 
           <div
@@ -189,6 +174,31 @@ export function DecisiveBattleDiorama({
             style={{ perspective: 900 }}
           >
             <div>
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <span className="text-lg font-bold text-[#D4A34B]">
+                  Diễn biến 3 đợt tiến công
+                </span>
+                <motion.button
+                  type="button"
+                  whileHover={{ scale: 1.04 }}
+                  whileTap={{ scale: 0.96 }}
+                  onClick={handleReplay}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-base font-bold bg-[#261E18] hover:bg-[#9E2A1C] text-[#F6F1E7] border border-[#3B3026] transition-colors duration-150 whitespace-nowrap"
+                >
+                  {isAutoPlaying ? (
+                    <>
+                      <RotateCcw className="w-4 h-4" />
+                      <span>Đang phát...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Play className="w-4 h-4 text-[#D4A34B]" />
+                      <span>Phát 3 đợt</span>
+                    </>
+                  )}
+                </motion.button>
+              </div>
+
               <div
                 role="tablist"
                 aria-label="Các đợt tiến công"
@@ -261,22 +271,13 @@ export function DecisiveBattleDiorama({
             </div>
 
             <div className="mt-6 pt-3.5 border-t border-[#2C241D] flex items-center justify-between text-lg text-[#C4B49D]">
-              <span>Chọn từng đợt để xem chuyển động</span>
+              <span>Chạm điểm sáng trên bản đồ hoặc thử tài Chỉ huy</span>
               <span className="font-mono tabular-nums font-bold text-[#D4A34B]">
                 0{activePhase}/03
               </span>
             </div>
           </div>
         </div>
-
-        <CuteMemoryNote
-          tip={
-            battle.id === 'rach-gam'
-              ? CUTE_MEMORY_TIPS.rachGam
-              : CUTE_MEMORY_TIPS.ngocHoi
-          }
-          theme="dark"
-        />
       </div>
     </section>
   );
