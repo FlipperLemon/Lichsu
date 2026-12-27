@@ -10,21 +10,21 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-serif);
-    font-size: clamp(20px, 1.15vw + 14px, 27px);
+    font-size: clamp(16px, 0.55vw + 12px, 19.5px);
     background-color: #120F0D;
     color: #1C1714;
   }
 
   html[data-font-scale="large"] {
-    font-size: clamp(18px, 0.9vw + 13px, 23px);
+    font-size: clamp(14.5px, 0.35vw + 11.5px, 17px);
   }
 
   html[data-font-scale="xlarge"] {
-    font-size: clamp(21px, 1.25vw + 14px, 28px);
+    font-size: clamp(16px, 0.55vw + 12px, 19.5px);
   }
 
   html[data-font-scale="giant"] {
-    font-size: clamp(24px, 1.55vw + 16px, 33px);
+    font-size: clamp(18.5px, 0.85vw + 13px, 23.5px);
   }
 
   h1, h2, h3, h4, .font-display {

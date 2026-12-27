@@ -11,12 +11,12 @@ export const FONT_SCALE_OPTIONS: {
   short: string;
   label: string;
 }[] = [
-  { id: 'large', short: 'A', label: 'Cỡ lớn' },
-  { id: 'xlarge', short: 'A+', label: 'Rất to' },
-  { id: 'giant', short: 'A++', label: 'Siêu to' },
+  { id: 'large', short: 'A', label: 'Vừa mắt' },
+  { id: 'xlarge', short: 'A+', label: 'Rõ nét' },
+  { id: 'giant', short: 'A++', label: 'Cỡ to' },
 ];
 
-const FONT_SCALE_STORAGE_KEY = 'ts_font_scale_v1';
+const FONT_SCALE_STORAGE_KEY = 'ts_font_scale_v2';
 
 export function useFontScale(): [FontScaleMode, (mode: FontScaleMode) => void] {
   const [mode, setModeState] = useState<FontScaleMode>(() => {
